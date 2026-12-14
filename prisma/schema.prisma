@@ -1,0 +1,1170 @@
+// switch provider to "postgresql" for production
+// url is configured in prisma.config.ts (Prisma 7 requirement)
+datasource db {
+  provider = "sqlite"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ─── Enums ────────────────────────────────────────────────────────
+
+enum Role {
+  SUPER_ADMIN
+  STAFF
+  KITCHEN
+  CUSTOMER
+}
+
+enum TableStatus {
+  FREE
+  RESERVED
+  RUNNING
+  WARNING
+  TIME_OVER
+  PAUSED
+  MAINTENANCE
+}
+
+enum BillingMode {
+  PER_FRAME
+  PER_MINUTE
+  PER_HOUR
+}
+
+enum GameType {
+  SINGLES
+  DOUBLES
+}
+
+enum MembershipTier {
+  NONE
+  STARTER
+  BASIC
+  PREMIUM
+}
+
+enum BookingStatus {
+  CONFIRMED
+  RUNNING
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum PaymentMethod {
+  CASH
+  UPI
+  CARD
+  CREDIT
+  MOCK
+}
+
+enum AlertType {
+  TIME_OVER_UNPAID
+  WRONG_CREDIT_PASSWORD
+  CREDIT_NEAR_LIMIT
+  MANUAL_BILL_EDIT
+  VOIDED_SESSION
+}
+
+enum TableType {
+  STANDARD
+  VIP
+}
+
+enum TaxMode {
+  TAX_INCLUSIVE
+  TAX_EXCLUSIVE
+}
+
+enum SplitMode {
+  EVEN
+  PERCENTAGE
+  LOSER_PAYS
+  CUSTOM
+}
+
+enum BillStatus {
+  DRAFT
+  FINAL
+  VOID
+  CREDIT_NOTE
+}
+
+enum PaymentStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum PublicStartStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  EXPIRED
+  CANCELLED
+}
+
+enum QrPaymentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  EXPIRED
+  CANCELLED
+}
+
+enum QrActionType {
+  START
+  FOOD
+  PAYMENT
+}
+
+enum FoodOrderState {
+  NEW
+  PREPARING
+  READY
+  SERVED
+  CANCELLED
+}
+
+enum StockMovementType {
+  PURCHASE
+  SALE_DEDUCTION
+  CANCELLATION_RESTORE
+  ADJUSTMENT
+  WASTAGE
+}
+
+enum OfferKind {
+  PERCENTAGE
+  FLAT
+}
+
+enum OfferApplicability {
+  TABLE
+  FOOD
+  BOTH
+}
+
+enum RewardType {
+  FREE_FRAME
+  FLAT_DISCOUNT
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  HALF_DAY
+  LEAVE
+}
+
+enum SalaryStatus {
+  DRAFT
+  FINAL
+  PAID
+}
+
+enum DayCloseStatus {
+  CLOSED
+  REOPENED
+}
+
+// ─── Branches and club profile ───────────────────────────────────
+
+model Branch {
+  id        String   @id
+  name      String
+  code      String   @unique
+  address   String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  profile             ClubProfile?
+  users               User[]
+  tables              Table[]
+  sessions            TableSession[]
+  bookings            Booking[]
+  rates               RateConfig[]
+  bills               Bill[]
+  payments            Payment[]
+  auditLogs           AuditLog[]
+  qrTokens            TableQrToken[]
+  publicStartRequests PublicStartRequest[]
+  qrPaymentRequests   QrPaymentRequest[]
+  qrActionAudits      QrActionAudit[]
+  menuCategories      MenuCategory[]
+  menuItems           MenuItem[]
+  stockItems          StockItem[]
+  suppliers           Supplier[]
+  stockMovements      StockMovement[]
+  foodOrders          FoodOrder[]
+  kots                Kot[]
+  offers              Offer[]
+  stampCardConfigs    StampCardConfig[]
+  stampCards          CustomerStampCard[]
+  stampEvents         StampEvent[]
+  staffProfiles       StaffProfile[]
+  attendanceEntries   AttendanceEntry[]
+  leaveEntries        LeaveEntry[]
+  salaryRuns          SalaryRun[]
+  salarySlips         SalarySlip[]
+  dayCloses           DayClose[]
+  dayCloseReopens     DayCloseReopen[]
+}
+
+model ClubProfile {
+  id            String   @id @default(cuid())
+  branchId      String   @unique
+  branch        Branch   @relation(fields: [branchId], references: [id])
+  name          String
+  address       String?
+  phone         String?
+  gstin         String?
+  logoPath      String?
+  brandAccent   String   @default("#16A06A")
+  invoiceFooter String?
+  gstTablePct   Int      @default(18)
+  gstFoodPct    Int      @default(5)
+  taxMode       TaxMode  @default(TAX_EXCLUSIVE)
+  updatedAt     DateTime @updatedAt
+}
+
+// ─── Users ────────────────────────────────────────────────────────
+
+model User {
+  id                  String    @id @default(cuid())
+  email               String    @unique
+  name                String
+  phone               String?
+  tagsJson            String    @default("[]")
+  notes               String?
+  lastVisitAt         DateTime?
+  totalVisits         Int       @default(0)
+  totalSpendPaise     Int       @default(0)
+  role                Role
+  branchId            String?
+  branch              Branch?   @relation(fields: [branchId], references: [id])
+  passwordHash        String
+  creditPasswordHash  String?
+  creditLockedUntil   DateTime?
+  wrongCreditAttempts Int       @default(0)
+  noDiscount          Boolean   @default(false)
+  disabledAt          DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  appSessions         AppSession[]
+  staffTableSessions  TableSession[]      @relation("StaffTableSessions")
+  customerSessions    TableSession[]      @relation("CustomerSessions")
+  creditEntriesIssued CreditEntry[]       @relation("IssuingStaff")
+  creditEntriesOwned  CreditEntry[]       @relation("CustomerCredit")
+  bookingsCreated     Booking[]           @relation("CreatedByStaff")
+  bookingsOwned       Booking[]           @relation("CustomerBookings")
+  membership          Membership?
+  offerUsages         OfferUsage[]
+  stampCards          CustomerStampCard[]
+  auditLogs           AuditLog[]          @relation("ActorLogs")
+  alerts              Alert[]
+  staffProfile        StaffProfile?
+  attendanceEntries   AttendanceEntry[]
+  leaveEntries        LeaveEntry[]
+  salarySlips         SalarySlip[]
+  salaryRunsCreated   SalaryRun[]         @relation("SalaryRunCreator")
+  dayClosesCreated    DayClose[]         @relation("DayCloseCreator")
+  dayCloseReopens     DayCloseReopen[]   @relation("DayCloseReopener")
+
+  @@index([role])
+  @@index([branchId])
+}
+
+model StaffProfile {
+  id                  String   @id @default(cuid())
+  userId              String   @unique
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  branchId            String
+  branch              Branch   @relation(fields: [branchId], references: [id])
+  role                Role
+  baseSalaryPaise     Int      @default(0)
+  pinHash             String?
+  backgroundIntensity String   @default("SUBTLE")
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([branchId])
+  @@index([role])
+}
+
+model AttendanceEntry {
+  id            String           @id @default(cuid())
+  branchId      String
+  branch        Branch           @relation(fields: [branchId], references: [id])
+  userId        String
+  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date          DateTime
+  status        AttendanceStatus @default(PRESENT)
+  checkInAt     DateTime?
+  checkOutAt    DateTime?
+  workedMinutes Int              @default(0)
+  isLate        Boolean          @default(false)
+  isEarlyLeave  Boolean          @default(false)
+  leaveMarked   Boolean          @default(false)
+  pinVerified   Boolean          @default(false)
+  notes         String?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@unique([branchId, userId, date])
+  @@index([branchId, date])
+  @@index([userId, date])
+}
+
+model LeaveEntry {
+  id        String   @id @default(cuid())
+  branchId  String
+  branch    Branch   @relation(fields: [branchId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      DateTime
+  reason    String?
+  createdAt DateTime @default(now())
+
+  @@unique([branchId, userId, date])
+  @@index([branchId, date])
+  @@index([userId, date])
+}
+
+model SalaryRun {
+  id          String       @id @default(cuid())
+  branchId    String
+  branch      Branch       @relation(fields: [branchId], references: [id])
+  month       String
+  status      SalaryStatus @default(DRAFT)
+  createdById String
+  createdBy   User         @relation("SalaryRunCreator", fields: [createdById], references: [id])
+  createdAt   DateTime     @default(now())
+  finalizedAt DateTime?
+  slips       SalarySlip[]
+
+  @@unique([branchId, month])
+  @@index([month])
+}
+
+model SalarySlip {
+  id                 String    @id @default(cuid())
+  runId              String
+  run                SalaryRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  branchId           String
+  branch             Branch    @relation(fields: [branchId], references: [id])
+  userId             String
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  baseSalaryPaise    Int
+  attendancePayPaise Int
+  workedMinutes      Int       @default(0)
+  advancesPaise      Int       @default(0)
+  deductionsPaise    Int       @default(0)
+  incentivesPaise    Int       @default(0)
+  netPayPaise        Int
+  paidAt             DateTime?
+  paidById           String?
+  createdAt          DateTime  @default(now())
+
+  @@unique([runId, userId])
+  @@index([branchId, userId])
+}
+
+model DayClose {
+  id                 String         @id @default(cuid())
+  branchId           String
+  branch             Branch         @relation(fields: [branchId], references: [id])
+  date               String
+  revision           Int            @default(1)
+  expectedCashPaise  Int
+  countedCashPaise   Int
+  differencePaise    Int
+  status             DayCloseStatus @default(CLOSED)
+  snapshotJson       String
+  closedById         String
+  closedBy           User           @relation("DayCloseCreator", fields: [closedById], references: [id])
+  closedAt           DateTime       @default(now())
+  reopens            DayCloseReopen[]
+
+  @@unique([branchId, date, revision])
+  @@index([branchId, date])
+}
+
+model DayCloseReopen {
+  id          String   @id @default(cuid())
+  branchId    String
+  branch      Branch   @relation(fields: [branchId], references: [id])
+  dayCloseId  String
+  dayClose    DayClose @relation(fields: [dayCloseId], references: [id])
+  reason      String
+  reopenedById String
+  reopenedBy  User     @relation("DayCloseReopener", fields: [reopenedById], references: [id])
+  reopenedAt  DateTime @default(now())
+
+  @@index([branchId, dayCloseId])
+}
+
+// ─── App Sessions ─────────────────────────────────────────────────
+
+model AppSession {
+  id           String   @id @default(cuid())
+  token        String   @unique
+  userId       String
+  user         User     @relation(fields: [userId], references: [id])
+  createdAt    DateTime @default(now())
+  lastActiveAt DateTime @default(now())
+  expiresAt    DateTime
+  ipAddress    String?
+  userAgent    String?
+
+  @@index([token])
+  @@index([userId])
+}
+
+// ─── Tables ───────────────────────────────────────────────────────
+
+model Table {
+  id                String      @id @default(cuid())
+  branchId          String?
+  branch            Branch?     @relation(fields: [branchId], references: [id])
+  number            Int
+  name              String
+  type              TableType   @default(STANDARD)
+  code              String
+  qrTokenId         String?     @unique
+  lightDeviceId     String?
+  minimumBillPaise  Int         @default(0)
+  vipAdvancePct     Int         @default(100)
+  maintenanceReason String?
+  status            TableStatus @default(FREE)
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  sessions          TableSession[]
+  bookings          Booking[]
+  qrToken           TableQrToken?
+  startRequests     PublicStartRequest[]
+  qrPaymentRequests QrPaymentRequest[]
+  qrActionAudits    QrActionAudit[]
+
+  @@unique([branchId, number])
+  @@unique([branchId, code])
+  @@index([branchId])
+}
+
+model TableQrToken {
+  id        String    @id @default(cuid())
+  branchId  String
+  branch    Branch    @relation(fields: [branchId], references: [id])
+  tableId   String    @unique
+  table     Table     @relation(fields: [tableId], references: [id])
+  tokenHash String    @unique
+  nonce     String    @unique
+  activeAt  DateTime  @default(now())
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([branchId])
+  @@index([activeAt])
+}
+
+model PublicStartRequest {
+  id            String            @id @default(cuid())
+  branchId      String
+  branch        Branch            @relation(fields: [branchId], references: [id])
+  tableId       String
+  table         Table             @relation(fields: [tableId], references: [id])
+  sessionId     String?
+  customerName  String?
+  phone         String?
+  billingMode   BillingMode       @default(PER_MINUTE)
+  gameType      GameType          @default(SINGLES)
+  bookedMinutes Int               @default(60)
+  status        PublicStartStatus @default(PENDING)
+  approvedById  String?
+  approvedAt    DateTime?
+  rejectedAt    DateTime?
+  expiresAt     DateTime
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@index([branchId, status])
+  @@index([tableId, status])
+}
+
+model QrPaymentRequest {
+  id                   String          @id @default(cuid())
+  branchId             String
+  branch               Branch          @relation(fields: [branchId], references: [id])
+  tableId              String
+  table                Table           @relation(fields: [tableId], references: [id])
+  sessionId            String
+  billId               String
+  submittedAmountPaise Int
+  serverAmountPaise    Int
+  status               QrPaymentStatus @default(PENDING)
+  providerRef          String?
+  approvedById         String?
+  approvedAt           DateTime?
+  rejectedAt           DateTime?
+  expiresAt            DateTime
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
+
+  @@index([branchId, status])
+  @@index([tableId, status])
+  @@index([sessionId])
+}
+
+model QrActionAudit {
+  id        String       @id @default(cuid())
+  branchId  String
+  branch    Branch       @relation(fields: [branchId], references: [id])
+  tableId   String
+  table     Table        @relation(fields: [tableId], references: [id])
+  action    QrActionType
+  entityId  String?
+  ipAddress String?
+  userAgent String?
+  details   String       @default("{}")
+  createdAt DateTime     @default(now())
+
+  @@index([branchId, action])
+  @@index([tableId, createdAt])
+}
+
+// ─── Table Sessions ───────────────────────────────────────────────
+
+model TableSession {
+  id             String             @id @default(cuid())
+  branchId       String?
+  branch         Branch?            @relation(fields: [branchId], references: [id])
+  tableId        String
+  table          Table              @relation(fields: [tableId], references: [id])
+  customerId     String?
+  customer       User?              @relation("CustomerSessions", fields: [customerId], references: [id])
+  staffId        String
+  staff          User               @relation("StaffTableSessions", fields: [staffId], references: [id])
+  billingMode    BillingMode
+  gameType       GameType
+  rateSnapshotId String
+  rateSnapshot   RateSnapshot       @relation(fields: [rateSnapshotId], references: [id])
+  bookedMinutes  Int?
+  frameCount     Int                @default(1)
+  startedAt      DateTime
+  pausedAt       DateTime?
+  resumedAt      DateTime?
+  endedAt        DateTime?
+  timeOverAt     DateTime?
+  totalPausedMs  Int                @default(0)
+  noDiscount     Boolean            @default(false)
+  isVoided       Boolean            @default(false)
+  voidedBy       String?
+  voidedAt       DateTime?
+  voidReason     String?
+  bookingId      String?            @unique
+  booking        Booking?           @relation(fields: [bookingId], references: [id])
+  extensions     SessionExtension[]
+  bill           Bill?
+  players        SessionPlayer[]
+  sessionSplits  SessionSplit[]
+  auditLogs      AuditLog[]
+  foodOrders     FoodOrder[]
+  createdAt      DateTime           @default(now())
+
+  @@index([tableId])
+  @@index([staffId])
+  @@index([customerId])
+  @@index([branchId])
+}
+
+model SessionPlayer {
+  id                 String       @id @default(cuid())
+  sessionId          String
+  session            TableSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  customerId         String?
+  displayName        String
+  phone              String?
+  membershipSnapshot String       @default("{}")
+  joinAt             DateTime     @default(now())
+  leaveAt            DateTime?
+  billSharePct       Int?
+
+  @@unique([sessionId, customerId])
+  @@index([sessionId])
+  @@index([customerId])
+}
+
+model SessionSplit {
+  id          String       @id @default(cuid())
+  sessionId   String
+  session     TableSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  mode        SplitMode
+  playerId    String
+  playerLabel String
+  customerId  String?
+  sharePct    Int
+  sharePaise  Int
+  payerRole   String       @default("SHARED")
+  immutable   Boolean      @default(false)
+
+  @@unique([sessionId, playerId])
+  @@index([sessionId])
+}
+
+model SessionExtension {
+  id            String        @id @default(cuid())
+  sessionId     String
+  session       TableSession  @relation(fields: [sessionId], references: [id])
+  addedMinutes  Int
+  approvedBy    String
+  paymentMethod PaymentMethod
+  createdAt     DateTime      @default(now())
+}
+
+// ─── Rate Configuration ───────────────────────────────────────────
+
+model RateConfig {
+  id                   String    @id @default(cuid())
+  branchId             String?
+  branch               Branch?   @relation(fields: [branchId], references: [id])
+  tableType            TableType @default(STANDARD)
+  frameRateSingles     Int // paise per frame
+  frameRateDoubles     Int
+  happyFrameSingles    Int
+  happyFrameDoubles    Int
+  minuteRateSingles    Int // paise per minute
+  minuteRateDoubles    Int
+  happyMinuteSingles   Int
+  happyMinuteDoubles   Int
+  hourRateSingles      Int // paise per hour
+  hourRateDoubles      Int
+  happyHourSingles     Int
+  happyHourDoubles     Int
+  frameDurationMinutes Int       @default(35)
+  happyStartHour       Int       @default(10)
+  happyStartMinute     Int       @default(0)
+  happyEndHour         Int       @default(16)
+  happyEndMinute       Int       @default(0)
+  gracePeriodMinutes   Int       @default(2)
+  creditLimitPaise     Int       @default(200000)
+  defaultAdvancePct    Int       @default(50)
+  isActive             Boolean   @default(false)
+  createdAt            DateTime  @default(now())
+  createdBy            String
+
+  @@index([branchId, tableType, isActive])
+}
+
+model RateSnapshot {
+  id                   String   @id @default(cuid())
+  rateConfigId         String
+  frameRateSingles     Int
+  frameRateDoubles     Int
+  happyFrameSingles    Int
+  happyFrameDoubles    Int
+  minuteRateSingles    Int
+  minuteRateDoubles    Int
+  happyMinuteSingles   Int
+  happyMinuteDoubles   Int
+  hourRateSingles      Int
+  hourRateDoubles      Int
+  happyHourSingles     Int
+  happyHourDoubles     Int
+  frameDurationMinutes Int
+  happyStartHour       Int
+  happyStartMinute     Int
+  happyEndHour         Int
+  happyEndMinute       Int
+  createdAt            DateTime @default(now())
+
+  sessions TableSession[]
+}
+
+// ─── Billing ──────────────────────────────────────────────────────
+
+model Bill {
+  id                 String           @id @default(cuid())
+  branchId           String?
+  branch             Branch?          @relation(fields: [branchId], references: [id])
+  sessionId          String           @unique
+  session            TableSession     @relation(fields: [sessionId], references: [id])
+  billNumber         String           @unique
+  status             BillStatus       @default(DRAFT)
+  subtotalPaise      Int
+  discountPaise      Int              @default(0)
+  taxableTablePaise  Int              @default(0)
+  taxableFoodPaise   Int              @default(0)
+  cgstPaise          Int              @default(0)
+  sgstPaise          Int              @default(0)
+  roundOffPaise      Int              @default(0)
+  minimumBillApplied Boolean          @default(false)
+  clubSnapshotJson   String           @default("{}")
+  rateSnapshotJson   String           @default("{}")
+  totalPaise         Int
+  lineItems          BillLineItem[]
+  splits             BillSplit[]
+  payments           Payment[]
+  corrections        BillCorrection[] @relation("OriginalBill")
+  foodOrders         FoodOrder[]
+  isVoided           Boolean          @default(false)
+  createdAt          DateTime         @default(now())
+  finalizedAt        DateTime?
+
+  @@index([branchId])
+}
+
+model BillLineItem {
+  id           String    @id @default(cuid())
+  billId       String
+  bill         Bill      @relation(fields: [billId], references: [id])
+  description  String
+  periodStart  DateTime?
+  periodEnd    DateTime?
+  amountPaise  Int
+  isDiscount   Boolean   @default(false)
+  taxablePaise Int       @default(0)
+  gstPct       Int       @default(18)
+  cgstPaise    Int       @default(0)
+  sgstPaise    Int       @default(0)
+  hsnSac       String?
+}
+
+model BillSplit {
+  id          String  @id @default(cuid())
+  billId      String
+  bill        Bill    @relation(fields: [billId], references: [id])
+  customerId  String?
+  playerLabel String
+  ratioPct    Int
+  amountPaise Int
+}
+
+// ─── Payments ─────────────────────────────────────────────────────
+
+model Payment {
+  id            String        @id @default(cuid())
+  branchId      String?
+  branch        Branch?       @relation(fields: [branchId], references: [id])
+  billId        String
+  bill          Bill          @relation(fields: [billId], references: [id])
+  method        PaymentMethod
+  amountPaise   Int
+  gstBasePaise  Int           @default(0)
+  cgstPaise     Int           @default(0)
+  sgstPaise     Int           @default(0)
+  status        PaymentStatus @default(VERIFIED)
+  approvalState String        @default("APPROVED")
+  providerRef   String?
+  verifiedAt    DateTime?
+  createdAt     DateTime      @default(now())
+
+  @@index([branchId])
+}
+
+model BillNumberSequence {
+  id         String   @id @default(cuid())
+  branchId   String
+  fiscalYear Int
+  lastNumber Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([branchId, fiscalYear])
+  @@index([branchId])
+}
+
+model BillCorrection {
+  id             String   @id @default(cuid())
+  branchId       String?
+  originalBillId String
+  originalBill   Bill     @relation("OriginalBill", fields: [originalBillId], references: [id])
+  creditNoteNo   String   @unique
+  amountPaise    Int
+  reason         String
+  staffId        String
+  createdAt      DateTime @default(now())
+
+  @@index([branchId])
+  @@index([originalBillId])
+}
+
+// ─── Credit ───────────────────────────────────────────────────────
+
+model CreditEntry {
+  id                  String   @id @default(cuid())
+  customerId          String
+  customer            User     @relation("CustomerCredit", fields: [customerId], references: [id])
+  staffId             String
+  staff               User     @relation("IssuingStaff", fields: [staffId], references: [id])
+  sessionId           String?
+  amountPaise         Int
+  reason              String
+  phone               String
+  runningBalancePaise Int
+  createdAt           DateTime @default(now())
+  reversedById        String?
+
+  @@index([customerId])
+  @@index([staffId])
+}
+
+// ─── Memberships ──────────────────────────────────────────────────
+
+model Membership {
+  id                String         @id @default(cuid())
+  userId            String         @unique
+  user              User           @relation(fields: [userId], references: [id])
+  tier              MembershipTier
+  startDate         DateTime
+  endDate           DateTime
+  freePlayUsedMins  Int            @default(0)
+  guestPassesUsed   Int            @default(0)
+  lateCancellations Int            @default(0)
+  loyaltyPoints     Int            @default(0)
+  autoRenew         Boolean        @default(false)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+}
+
+model MembershipConfig {
+  id                   String         @id @default(cuid())
+  tier                 MembershipTier @unique
+  monthlyFeePaise      Int
+  tableDiscountPct     Int
+  bookingWindowDays    Int
+  priorityPeak         Boolean
+  freePlayMinutes      Int
+  guestPasses          Int
+  advancePct           Int
+  freeLateCancel       Int
+  loyaltyMultiplierX10 Int
+  updatedAt            DateTime       @updatedAt
+  updatedBy            String
+}
+
+// ─── Bookings ─────────────────────────────────────────────────────
+
+model Booking {
+  id               String        @id @default(cuid())
+  branchId         String?
+  branch           Branch?       @relation(fields: [branchId], references: [id])
+  tableId          String
+  table            Table         @relation(fields: [tableId], references: [id])
+  customerId       String
+  customer         User          @relation("CustomerBookings", fields: [customerId], references: [id])
+  createdByStaff   String?
+  createdByUser    User?         @relation("CreatedByStaff", fields: [createdByStaff], references: [id])
+  slotStart        DateTime
+  slotEnd          DateTime
+  billingMode      BillingMode
+  gameType         GameType
+  status           BookingStatus @default(CONFIRMED)
+  advancePaise     Int
+  advancePaid      Boolean       @default(false)
+  advancePaymentId String?
+  cancelledAt      DateTime?
+  cancelReason     String?
+  refundPaise      Int?
+  refundedAt       DateTime?
+  session          TableSession?
+  createdAt        DateTime      @default(now())
+
+  @@index([tableId, slotStart, slotEnd])
+  @@index([customerId])
+  @@index([branchId])
+}
+
+// ─── Audit Log ────────────────────────────────────────────────────
+
+model AuditLog {
+  id           String        @id @default(cuid())
+  branchId     String?
+  branch       Branch?       @relation(fields: [branchId], references: [id])
+  actorId      String
+  actor        User          @relation("ActorLogs", fields: [actorId], references: [id])
+  action       String
+  sessionId    String?
+  tableSession TableSession? @relation(fields: [sessionId], references: [id])
+  ipAddress    String?
+  userAgent    String?
+  before       String?
+  after        String?
+  createdAt    DateTime      @default(now())
+
+  @@index([actorId])
+  @@index([action])
+  @@index([createdAt])
+  @@index([branchId])
+}
+
+// ─── Alerts ───────────────────────────────────────────────────────
+
+model Alert {
+  id             String    @id @default(cuid())
+  type           AlertType
+  message        String
+  relatedId      String?
+  userId         String?
+  user           User?     @relation(fields: [userId], references: [id])
+  acknowledgedBy String?
+  acknowledgedAt DateTime?
+  createdAt      DateTime  @default(now())
+}
+
+// ─── Food, KOT, and Inventory ─────────────────────────────────────
+
+model MenuCategory {
+  id        String     @id @default(cuid())
+  branchId  String
+  branch    Branch     @relation(fields: [branchId], references: [id])
+  name      String
+  sortOrder Int        @default(0)
+  isActive  Boolean    @default(true)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  items     MenuItem[]
+
+  @@unique([branchId, name])
+  @@index([branchId, isActive])
+}
+
+model MenuItem {
+  id          String                @id @default(cuid())
+  branchId    String
+  branch      Branch                @relation(fields: [branchId], references: [id])
+  categoryId  String
+  category    MenuCategory          @relation(fields: [categoryId], references: [id])
+  name        String
+  description String?
+  photoPath   String?
+  pricePaise  Int
+  isAvailable Boolean               @default(true)
+  vipOnly     Boolean               @default(false)
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+  recipe      MenuItemStockRecipe[]
+  orderLines  FoodOrderLine[]
+
+  @@unique([branchId, name])
+  @@index([branchId, isAvailable])
+  @@index([categoryId])
+}
+
+model Supplier {
+  id         String      @id @default(cuid())
+  branchId   String
+  branch     Branch      @relation(fields: [branchId], references: [id])
+  name       String
+  phone      String?
+  email      String?
+  address    String?
+  isActive   Boolean     @default(true)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  stockItems StockItem[]
+
+  @@unique([branchId, name])
+  @@index([branchId])
+}
+
+model StockItem {
+  id           String                @id @default(cuid())
+  branchId     String
+  branch       Branch                @relation(fields: [branchId], references: [id])
+  supplierId   String?
+  supplier     Supplier?             @relation(fields: [supplierId], references: [id])
+  name         String
+  unit         String
+  quantityBase Int                   @default(0)
+  reorderLevel Int                   @default(0)
+  costPaise    Int                   @default(0)
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+  recipes      MenuItemStockRecipe[]
+  movements    StockMovement[]
+
+  @@unique([branchId, name])
+  @@index([branchId])
+}
+
+model MenuItemStockRecipe {
+  id           String    @id @default(cuid())
+  menuItemId   String
+  menuItem     MenuItem  @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  stockItemId  String
+  stockItem    StockItem @relation(fields: [stockItemId], references: [id])
+  quantityBase Int
+
+  @@unique([menuItemId, stockItemId])
+  @@index([stockItemId])
+}
+
+model StockMovement {
+  id            String            @id @default(cuid())
+  branchId      String
+  branch        Branch            @relation(fields: [branchId], references: [id])
+  stockItemId   String
+  stockItem     StockItem         @relation(fields: [stockItemId], references: [id])
+  type          StockMovementType
+  quantityBase  Int
+  beforeQtyBase Int
+  afterQtyBase  Int
+  referenceId   String?
+  note          String?
+  createdBy     String
+  createdAt     DateTime          @default(now())
+
+  @@index([branchId, createdAt])
+  @@index([stockItemId, createdAt])
+  @@index([referenceId])
+}
+
+model FoodOrder {
+  id                 String          @id @default(cuid())
+  branchId           String
+  branch             Branch          @relation(fields: [branchId], references: [id])
+  sessionId          String?
+  session            TableSession?   @relation(fields: [sessionId], references: [id])
+  tableId            String?
+  billId             String?
+  bill               Bill?           @relation(fields: [billId], references: [id])
+  state              FoodOrderState  @default(NEW)
+  source             String          @default("COUNTER")
+  customerName       String?
+  note               String?
+  cancellationReason String?
+  stockDeducted      Boolean         @default(false)
+  createdBy          String
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  preparedAt         DateTime?
+  readyAt            DateTime?
+  servedAt           DateTime?
+  cancelledAt        DateTime?
+  lines              FoodOrderLine[]
+  kots               Kot[]
+
+  @@index([branchId, state])
+  @@index([sessionId])
+  @@index([tableId])
+  @@index([createdAt])
+}
+
+model FoodOrderLine {
+  id             String    @id @default(cuid())
+  orderId        String
+  order          FoodOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItemId     String
+  menuItem       MenuItem  @relation(fields: [menuItemId], references: [id])
+  nameSnapshot   String
+  quantity       Int
+  unitPricePaise Int
+  lineTotalPaise Int
+
+  @@index([orderId])
+  @@index([menuItemId])
+}
+
+model Kot {
+  id        String    @id @default(cuid())
+  branchId  String
+  branch    Branch    @relation(fields: [branchId], references: [id])
+  orderId   String
+  order     FoodOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  kotNumber String
+  printedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@unique([branchId, kotNumber])
+  @@index([branchId, createdAt])
+  @@index([orderId])
+}
+
+model Offer {
+  id               String             @id @default(cuid())
+  branchId         String
+  branch           Branch             @relation(fields: [branchId], references: [id])
+  name             String
+  kind             OfferKind
+  valuePaise       Int                @default(0)
+  percentage       Int                @default(0)
+  applicability    OfferApplicability @default(BOTH)
+  weekdaysJson     String             @default("[0,1,2,3,4,5,6]")
+  startTime        String?
+  endTime          String?
+  minTier          MembershipTier     @default(NONE)
+  usageLimit       Int?
+  perCustomerLimit Int?
+  couponCode       String?
+  validFrom        DateTime
+  validUntil       DateTime
+  isActive         Boolean            @default(true)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  usages           OfferUsage[]
+
+  @@unique([branchId, couponCode])
+  @@index([branchId, isActive])
+}
+
+model OfferUsage {
+  id         String   @id @default(cuid())
+  offerId    String
+  offer      Offer    @relation(fields: [offerId], references: [id])
+  customerId String?
+  customer   User?    @relation(fields: [customerId], references: [id])
+  billId     String?
+  usedAt     DateTime @default(now())
+
+  @@index([offerId, usedAt])
+  @@index([customerId, offerId])
+}
+
+model StampCardConfig {
+  id               String     @id @default(cuid())
+  branchId         String     @unique
+  branch           Branch     @relation(fields: [branchId], references: [id])
+  unlockCount      Int        @default(10)
+  rewardType       RewardType @default(FREE_FRAME)
+  rewardValuePaise Int        @default(0)
+  updatedAt        DateTime   @updatedAt
+  createdAt        DateTime   @default(now())
+}
+
+model CustomerStampCard {
+  id         String       @id @default(cuid())
+  branchId   String
+  branch     Branch       @relation(fields: [branchId], references: [id])
+  customerId String
+  customer   User         @relation(fields: [customerId], references: [id])
+  stamps     Int          @default(0)
+  rewards    Int          @default(0)
+  redeemed   Int          @default(0)
+  updatedAt  DateTime     @updatedAt
+  createdAt  DateTime     @default(now())
+  events     StampEvent[]
+
+  @@unique([branchId, customerId])
+  @@index([branchId])
+}
+
+model StampEvent {
+  id          String            @id @default(cuid())
+  branchId    String
+  branch      Branch            @relation(fields: [branchId], references: [id])
+  cardId      String
+  card        CustomerStampCard @relation(fields: [cardId], references: [id])
+  sessionId   String            @unique
+  stampsAdded Int
+  kind        String
+  createdAt   DateTime          @default(now())
+
+  @@index([cardId, createdAt])
+  @@index([branchId, createdAt])
+}
