@@ -4,6 +4,7 @@ Newest first.
 
 ## 2026-12-14
 
+- Added `vercel.json` to make Vercel use the Next.js framework preset and its normal build pipeline instead of a static `dist` output directory.
 - Reconciled the stale `.kiro/specs/ace-lounge/tasks.md` Phase 20 visual-overhaul checklist against real code and test evidence.
 - Ticked Phase 20 in the source and portable `docs/specs/tasks.md` task records.
 - Verified 103 unit tests, 0 ESLint errors with 78 warnings, and a successful production build.

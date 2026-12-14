@@ -143,6 +143,7 @@ Key business rules:
 - [x] 103 unit tests passed at 2026-12-14.
 - [x] 5 Playwright E2E tests passed at 2026-12-14.
 - [x] Production build passed at 2026-12-14.
+- [x] Added `vercel.json` with the Next.js framework preset and explicit install/build commands to prevent Vercel from expecting a static `dist` output directory.
 - [x] Reconciled stale `.kiro/specs/ace-lounge/tasks.md` Phase 20 checklist against the real implementation. Verified evidence in `PoolBackground.tsx`, `PageContainer.tsx`, `CircularProgress.tsx`, `ActivityLogView.tsx`, `CreditLedgerView.tsx`, `SettingsView.tsx`, `AdminShell.tsx`, `ReceptionGrid.tsx`, `prisma/seed.ts`, responsive Playwright tests and unit tests; then ticked Phase 20 task records in the source and portable spec copies.
 
 ## 5. STATUS: IN PROGRESS
