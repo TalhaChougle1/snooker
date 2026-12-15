@@ -1,5 +1,6 @@
-// switch provider to "postgresql" for production
 // url is configured in prisma.config.ts (Prisma 7 requirement)
+// Use DATABASE_URL=file:./prisma/dev.db for local SQLite
+// Use DATABASE_URL=postgresql://... for Vercel/Neon production
 datasource db {
   provider = "sqlite"
 }
