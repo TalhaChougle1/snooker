@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Playfair_Display, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import LanguageProvider from "@/components/operations/LanguageProvider";
 
 const inter     = Inter({ variable: "--font-inter",     subsets: ["latin"], display: "swap" });
 const playfair  = Playfair_Display({ variable: "--font-playfair", subsets: ["latin"], display: "swap" });
@@ -62,7 +63,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             ⚡ Demo Mode — 1 real second = 1 simulated minute
           </div>
         )}
-        {children}
+        <LanguageProvider>
+          {children}
+        </LanguageProvider>
       </body>
     </html>
   );
