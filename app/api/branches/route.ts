@@ -25,6 +25,11 @@ async function switchBranch(request: NextRequest) {
     if (!branch) return NextResponse.json({ error: "Branch not found" }, { status: 404 });
   }
   const response = NextResponse.json({ branchId: parsed.data.branchId });
-  response.cookies.set(BRANCH_COOKIE, parsed.data.branchId, { httpOnly: true, sameSite: "strict", path: "/", maxAge: 60 * 60 * 24 * 30 });
+  response.cookies.set(BRANCH_COOKIE, parsed.data.branchId, {
+    httpOnly: false, // must be readable by JS (BranchSwitcher reads via document.cookie)
+    sameSite: "strict",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 30,
+  });
   return response;
 }

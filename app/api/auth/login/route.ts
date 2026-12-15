@@ -54,7 +54,17 @@ export async function POST(request: NextRequest) {
   const token = await createSession(user.id, ip, ua);
   await writeAuditLog({ actorId: user.id, action: "LOGIN", ipAddress: ip, userAgent: ua });
 
-  const response = NextResponse.json({ role: user.role, name: user.name, id: user.id });
+  const response = NextResponse.json({ role: user.role, name: user.name, id: user.id, branchId: user.branchId });
   setSessionCookie(response, token);
+
+  // Default branch scope to Bhayandar for everyone (admin can override via top-bar selector)
+  const defaultBranch = user.branchId ?? "branch-bhayandar";
+  response.cookies.set("ace_branch", defaultBranch, {
+    httpOnly: false, // readable by JS so top-bar can show selection
+    sameSite: "strict",
+    path: "/",
+    maxAge: 8 * 60 * 60,
+  });
+
   return response;
 }
