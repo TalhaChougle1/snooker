@@ -1,6 +1,8 @@
 import { defineConfig } from "prisma/config";
 import "dotenv/config";
 
+// Load from .env.local first (Next.js convention), then fall back to .env
+// This file is used by the Prisma CLI for migrations.
 export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {

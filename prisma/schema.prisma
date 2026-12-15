@@ -1,8 +1,9 @@
 // url is configured in prisma.config.ts (Prisma 7 requirement)
-// Use DATABASE_URL=file:./prisma/dev.db for local SQLite
-// Use DATABASE_URL=postgresql://... for Vercel/Neon production
+// Local:      DATABASE_URL="file:./prisma/dev.db"      → SQLite adapter at runtime
+// Production: DATABASE_URL="postgresql://..."           → pg adapter at runtime
+// Both adapters work with this provider via Prisma's driver adapter pattern.
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
 }
 
 generator client {

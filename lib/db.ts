@@ -1,15 +1,20 @@
 /**
  * lib/db.ts — Prisma client singleton
  *
- * Uses SQLite (better-sqlite3) locally and PostgreSQL (pg) on Vercel.
- * The adapter is selected based on DATABASE_URL prefix at runtime —
- * no code changes needed between environments.
+ * Uses @prisma/adapter-pg (PostgreSQL) everywhere.
+ * Schema provider is "postgresql" — works with Neon locally and on Vercel.
  *
- * Local:      DATABASE_URL="file:./prisma/dev.db"
- * Production: DATABASE_URL="postgresql://..." (set in Vercel env vars)
+ * Set DATABASE_URL to your Neon pooled connection string in:
+ *   - .env.local  (local dev)
+ *   - Vercel environment variables (production)
+ *
+ * Get your Neon URL from: https://console.neon.tech
+ * → your project → Connection string → toggle "Pooled connection"
  */
 
 import { PrismaClient } from "@prisma/client";
+import { Pool } from "pg";
+import { PrismaPg } from "@prisma/adapter-pg";
 
 declare global {
   // eslint-disable-next-line no-var
@@ -17,36 +22,33 @@ declare global {
 }
 
 function createClient(): PrismaClient {
-  const url = process.env.DATABASE_URL ?? "file:./prisma/dev.db";
-  const isSQLite = url.startsWith("file:");
+  const connectionString = process.env.DATABASE_URL;
 
-  if (isSQLite) {
-    // Local development — SQLite
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { PrismaBetterSqlite3 } = require("@prisma/adapter-better-sqlite3");
-    const adapter = new PrismaBetterSqlite3({ url });
-    return new PrismaClient({ adapter });
+  if (!connectionString) {
+    throw new Error(
+      "DATABASE_URL is not set. " +
+      "Add it to .env.local (local dev) or Vercel environment variables (production). " +
+      "Get your Neon URL from https://console.neon.tech"
+    );
   }
 
-  // Production — PostgreSQL (Neon / Vercel Postgres)
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { Pool } = require("pg");
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { PrismaPg } = require("@prisma/adapter-pg");
   const pool = new Pool({
-    connectionString: url,
+    connectionString,
     max: 2,                        // small pool — serverless functions are short-lived
     idleTimeoutMillis: 10_000,
     connectionTimeoutMillis: 8_000,
-    ssl: { rejectUnauthorized: false }, // required for Neon
+    ssl: connectionString.includes("neon.tech") || connectionString.includes("sslmode=require")
+      ? { rejectUnauthorized: false }
+      : false,
   });
+
   const adapter = new PrismaPg(pool);
   return new PrismaClient({ adapter });
 }
 
 export const prisma = globalThis.__prisma ?? createClient();
 
-// Reuse across hot-reloads in development
+// Reuse across hot-reloads in development to avoid connection exhaustion
 if (process.env.NODE_ENV !== "production") {
   globalThis.__prisma = prisma;
 }
