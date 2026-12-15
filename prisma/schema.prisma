@@ -1,7 +1,7 @@
 // switch provider to "postgresql" for production
 // url is configured in prisma.config.ts (Prisma 7 requirement)
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
 }
 
 generator client {

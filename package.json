@@ -23,6 +23,7 @@
   "dependencies": {
     "@ducanh2912/next-pwa": "^10.2.9",
     "@paralleldrive/cuid2": "^3.3.0",
+    "@prisma/adapter-better-sqlite3": "^7.10.1",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@types/qrcode": "^1.5.6",
