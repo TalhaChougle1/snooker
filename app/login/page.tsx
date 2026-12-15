@@ -1,39 +1,11 @@
 "use client";
 
 import { useState, useRef } from "react";
+import AceLogo from "@/components/ui/AceLogo";
 import PasswordInput from "@/components/ui/PasswordInput";
 import MiniTableHeader from "@/components/ui/MiniTableHeader";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { useLanguage } from "@/components/operations/LanguageProvider";
-
-/** Renders the logo if the file exists, otherwise a text fallback. */
-function BrandLogo({ width, className }: { width: number; className?: string }) {
-  const [failed, setFailed] = useState(false);
-  if (failed) {
-    return (
-      <div className={`flex items-center gap-3 ${className ?? ""}`}>
-        <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-          style={{ background: "linear-gradient(135deg,#0F7B4F,#16A06A)" }}>
-          <span className="text-lg" aria-hidden="true">🎱</span>
-        </div>
-        <div>
-          <p className="font-display text-xl font-bold text-text-primary">The Ace Lounge</p>
-          <p className="text-xs uppercase tracking-wider" style={{ color: "#D4AF37" }}>Snooker Club</p>
-        </div>
-      </div>
-    );
-  }
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src="/brand/logo-full.png"
-      alt="The Ace Lounge"
-      width={width}
-      className={`object-contain ${className ?? ""}`}
-      onError={() => setFailed(true)}
-    />
-  );
-}
 
 export default function LoginPage() {
   const { t } = useLanguage();
@@ -101,7 +73,7 @@ export default function LoginPage() {
           <MiniTableHeader status="RUNNING" tableNumber={1} />
           {/* Logo */}
           <div className="mt-6 mb-4 flex justify-center">
-            <BrandLogo width={260} />
+            <AceLogo variant="full" width={260} />
           </div>
           <p className="text-sm text-text-secondary leading-relaxed mb-6 text-center">
             Precision table timing, happy-hour billing, member perks, and khata credit — crafted on baize green.
@@ -121,7 +93,7 @@ export default function LoginPage() {
 
             {/* Mobile logo */}
             <div className="flex justify-center mb-5 lg:hidden">
-              <BrandLogo width={220} />
+              <AceLogo variant="full" width={220} />
             </div>
 
             <div className="mb-6">

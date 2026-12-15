@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import AceLogo from "@/components/ui/AceLogo";
 import {
   Play, Pause, Square, ChevronRight, Monitor,
   Users, Clock, AlertTriangle, Wrench, Calendar,
@@ -165,10 +166,10 @@ export default function ReceptionGrid({ staffName }: Props) {
         <div className="max-w-[1360px] mx-auto w-full px-4 md:px-6 flex items-center justify-between gap-3 py-3">
           <div className="flex items-center gap-3 min-w-0">
             <div
-              className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
-              style={{ background: "linear-gradient(135deg,#0F7B4F,#16A06A)", boxShadow: "0 0 12px rgba(15,123,79,0.4)" }}
+              className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 overflow-hidden"
+              style={{ background: "rgba(11,59,44,0.9)", border: "1px solid rgba(212,175,55,0.2)" }}
             >
-              <span className="text-sm" aria-hidden="true">🎱</span>
+              <AceLogo variant="mark" width={32} />
             </div>
             <div className="min-w-0">
               <span className="font-display text-lg font-bold text-text-primary block leading-tight truncate">The Ace Lounge</span>

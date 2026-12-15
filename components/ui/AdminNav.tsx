@@ -8,7 +8,7 @@ import {
   Users, CalendarDays, Crown, UserCog, Layers, UtensilsCrossed, BadgePercent, Package, CalendarCheck, WalletCards, FileText
 } from "lucide-react";
 import { cn } from "@/lib/cn";
-import BackgroundIntensityControl from "@/components/ui/BackgroundIntensityControl";
+import AceLogo from "@/components/ui/AceLogo";
 
 const NAV_ITEMS = [
   { href: "/admin",               icon: LayoutDashboard, label: "Dashboard" },
@@ -45,25 +45,12 @@ export default function AdminNav({ adminName, onLogout }: Props) {
         "border-b border-[rgba(212,175,55,0.16)]",
         collapsed && !mobile ? "justify-center px-2" : ""
       )}>
-        {/* Logo mark — 40 px, falls back to green circle+emoji if file not placed yet */}
+        {/* Logo mark */}
         <div
           className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden"
           style={{ background: "rgba(11,59,44,0.9)", border: "1px solid rgba(212,175,55,0.2)" }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/brand/logo-mark.png"
-            alt="The Ace Lounge"
-            width={36}
-            height={36}
-            className="object-contain"
-            onError={e => {
-              (e.target as HTMLImageElement).style.display = "none";
-              const fb = (e.target as HTMLImageElement).nextElementSibling as HTMLElement | null;
-              if (fb) fb.removeAttribute("hidden");
-            }}
-          />
-          <span hidden aria-hidden="true">🎱</span>
+          <AceLogo variant="mark" width={36} />
         </div>
         {(!collapsed || mobile) && (
           <div className="min-w-0">
@@ -177,7 +164,7 @@ export default function AdminNav({ adminName, onLogout }: Props) {
       {/* Mobile top bar */}
       <div className="md:hidden sticky top-0 flex items-center justify-between px-4 py-2.5 glass-dark z-30">
         <div className="flex items-center gap-2.5">
-          <span className="text-lg" aria-hidden="true">🎱</span>
+          <AceLogo variant="mark" width={32} />
           <span className="font-display text-base font-bold text-text-primary">The Ace Lounge</span>
         </div>
         <button

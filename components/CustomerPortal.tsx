@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import AceLogo from "@/components/ui/AceLogo";
 import { Star, Clock, Gift, LogOut, CreditCard, Calendar, Crown, XCircle } from "lucide-react";
 import PageContainer from "@/components/ui/PageContainer";
 import StatusBadge from "@/components/ui/StatusBadge";
@@ -129,10 +130,10 @@ export default function CustomerPortal({ userId, userName }: { userId: string; u
         <div className="max-w-[1360px] mx-auto w-full px-4 md:px-6 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div
-              className="w-8 h-8 rounded-lg flex items-center justify-center"
-              style={{ background: "linear-gradient(135deg,#0F7B4F,#16A06A)" }}
+              className="w-8 h-8 rounded-lg flex items-center justify-center overflow-hidden"
+              style={{ background: "rgba(11,59,44,0.9)", border: "1px solid rgba(212,175,55,0.2)" }}
             >
-              <span className="text-sm" aria-hidden="true">🎱</span>
+              <AceLogo variant="mark" width={28} />
             </div>
             <div>
               <span className="font-display text-lg font-bold text-text-primary">The Ace Lounge</span>
