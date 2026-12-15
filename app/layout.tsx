@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Playfair_Display, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import LanguageProvider from "@/components/operations/LanguageProvider";
+import PoolBackground from "@/components/ui/PoolBackground";
 
 const inter     = Inter({ variable: "--font-inter",     subsets: ["latin"], display: "swap" });
 const playfair  = Playfair_Display({ variable: "--font-playfair", subsets: ["latin"], display: "swap" });
@@ -46,13 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${inter.variable} ${playfair.variable} ${geistMono.variable} h-full`}
     >
       <body className="min-h-full flex flex-col text-text-primary antialiased">
-        {/* ── Felt background overlay elements ── */}
-        <div id="felt-vignette"   aria-hidden="true" />
-        <div id="felt-rail-inner" aria-hidden="true" />
-        <div className="pocket pocket-tl" aria-hidden="true" />
-        <div className="pocket pocket-tr" aria-hidden="true" />
-        <div className="pocket pocket-bl" aria-hidden="true" />
-        <div className="pocket pocket-br" aria-hidden="true" />
+        <PoolBackground />
 
         {isDemoMode && (
           <div
