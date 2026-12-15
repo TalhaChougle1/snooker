@@ -287,15 +287,13 @@ export default function CreditLedgerView({ adminName = "Admin" }: { adminName?: 
                   return (
                     <tr key={e.id} className="border-t border-white/[0.06] hover:bg-white/[0.04] transition-colors">
                       <td className="px-4 py-3 pl-5 whitespace-nowrap">
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold text-text-primary text-xs">{e.customer?.name}</span>
-                          {nearLimit && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-danger-bg border border-[#D4AF37] text-gold-300">
-                              Near limit
-                            </span>
-                          )}
-                        </div>
+                        <div className="font-semibold text-text-primary text-xs">{e.customer?.name}</div>
                         <div className="text-[11px] text-text-muted">{e.phone}</div>
+                        {nearLimit && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-danger-bg border border-[#D4AF37] text-gold-300 mt-1">
+                            Near limit
+                          </span>
+                        )}
                       </td>
                       <td className={`px-4 py-3 font-semibold text-xs tabular-nums whitespace-nowrap ${e.amountPaise > 0 ? "text-danger-text" : "text-green-300"}`}>
                         {e.amountPaise > 0 ? `−${formatINR(e.amountPaise)}` : `+${formatINR(e.amountPaise)}`}

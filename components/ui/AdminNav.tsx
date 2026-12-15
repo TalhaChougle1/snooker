@@ -126,7 +126,7 @@ export default function AdminNav({ adminName, onLogout }: Props) {
             {adminName}
           </div>
         )}
-        {(!collapsed || mobile) && <BackgroundIntensityControl />}
+        {(!collapsed || mobile) && null /* BackgroundIntensityControl removed */}
         <button
           onClick={onLogout}
           title={collapsed && !mobile ? "Log out" : undefined}
