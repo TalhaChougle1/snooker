@@ -9,11 +9,10 @@ export default async function Home() {
     const auth = await getSessionFromToken(token);
     if (auth) {
       if (auth.user.role === "SUPER_ADMIN") redirect("/admin");
-      if (auth.user.role === "STAFF") redirect("/reception");
-      if (auth.user.role === "CUSTOMER") redirect("/portal");
+      if (auth.user.role === "STAFF")       redirect("/reception");
+      if (auth.user.role === "KITCHEN")     redirect("/kitchen");
+      if (auth.user.role === "CUSTOMER")    redirect("/portal");
     }
   }
   redirect("/login");
 }
-
-

@@ -26,8 +26,8 @@ async function switchBranch(request: NextRequest) {
   }
   const response = NextResponse.json({ branchId: parsed.data.branchId });
   response.cookies.set(BRANCH_COOKIE, parsed.data.branchId, {
-    httpOnly: false, // must be readable by JS (BranchSwitcher reads via document.cookie)
-    sameSite: "strict",
+    httpOnly: false,
+    sameSite: "lax",
     path: "/",
     maxAge: 60 * 60 * 24 * 30,
   });

@@ -45,11 +45,25 @@ export default function AdminNav({ adminName, onLogout }: Props) {
         "border-b border-[rgba(212,175,55,0.16)]",
         collapsed && !mobile ? "justify-center px-2" : ""
       )}>
+        {/* Logo mark — 40 px, falls back to green circle+emoji if file not placed yet */}
         <div
-          className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
-          style={{ background: "linear-gradient(135deg,#0F7B4F,#16A06A)", boxShadow: "0 0 12px rgba(15,123,79,0.4)" }}
+          className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden"
+          style={{ background: "rgba(11,59,44,0.9)", border: "1px solid rgba(212,175,55,0.2)" }}
         >
-          <span className="text-sm" aria-hidden="true">🎱</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/logo-mark.png"
+            alt="The Ace Lounge"
+            width={36}
+            height={36}
+            className="object-contain"
+            onError={e => {
+              (e.target as HTMLImageElement).style.display = "none";
+              const fb = (e.target as HTMLImageElement).nextElementSibling as HTMLElement | null;
+              if (fb) fb.removeAttribute("hidden");
+            }}
+          />
+          <span hidden aria-hidden="true">🎱</span>
         </div>
         {(!collapsed || mobile) && (
           <div className="min-w-0">

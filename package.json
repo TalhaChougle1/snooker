@@ -15,7 +15,8 @@
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
     "test:readability": "playwright test tests/e2e/readability.spec.ts",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "make-brand": "tsx scripts/make-brand-assets.ts"
   },
   "prisma": {
     "seed": "ts-node --compiler-options {\"module\":\"CommonJS\"} prisma/seed.ts"
@@ -53,6 +54,7 @@
     "eslint-config-next": "16.5.1",
     "jsdom": "^31.2.0",
     "prisma": "^7.10.1",
+    "sharp": "^0.35.6",
     "tailwindcss": "4.3.3",
     "ts-node": "^10.9.2",
     "tsx": "^4.23.15",

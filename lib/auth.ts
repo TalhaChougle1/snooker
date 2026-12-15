@@ -95,7 +95,10 @@ export function setSessionCookie(response: NextResponse, token: string): void {
   response.cookies.set(COOKIE_NAME, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
+    // lax (not strict) so the cookie is sent on cross-origin navigations triggered
+    // by the client after the login fetch response — prevents the "click twice" bug
+    // where strict causes the destination server-component to miss the cookie.
+    sameSite: "lax",
     path: "/",
     maxAge: SESSION_EXPIRES_HOURS * 60 * 60,
   });
@@ -105,7 +108,7 @@ export function clearSessionCookie(response: NextResponse): void {
   response.cookies.set(COOKIE_NAME, "", {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
+    sameSite: "lax",
     path: "/",
     maxAge: 0,
   });
