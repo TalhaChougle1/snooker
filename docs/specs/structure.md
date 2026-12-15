@@ -2,7 +2,7 @@
 inclusion: always
 ---
 
-# Project Structure Steering — Ace Lounge
+# Project Structure Steering — The Ace Lounge
 
 ## Directory Layout
 

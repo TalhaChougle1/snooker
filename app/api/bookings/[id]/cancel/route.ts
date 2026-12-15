@@ -5,6 +5,7 @@ import prisma from "@/lib/db";
 import { withAuth } from "@/lib/auth";
 import { writeAuditLog } from "@/lib/audit";
 import { getPaymentProvider } from "@/lib/providers";
+import { calculateBookingRefundPaise } from "@/lib/booking-cancellation";
 
 const schema = z.object({ reason: z.string().optional() });
 
@@ -14,7 +15,7 @@ export const PATCH = withAuth(async (request, auth, params) => {
 
   const booking = await prisma.booking.findUnique({
     where: { id },
-    include: { customer: { include: { membership: true } } },
+    include: { customer: true },
   });
   if (!booking) return NextResponse.json({ error: "Booking not found" }, { status: 404 });
   if (booking.status !== "CONFIRMED") return NextResponse.json({ error: "Booking cannot be cancelled" }, { status: 409 });
@@ -32,27 +33,7 @@ export const PATCH = withAuth(async (request, auth, params) => {
   const now = new Date();
   const msUntilSlot = booking.slotStart.getTime() - now.getTime();
   const hoursUntilSlot = msUntilSlot / 3_600_000;
-
-  // Check free late cancellation from membership
-  let freeLateCancel = 0;
-  if (booking.customer.membership) {
-    const tierConfig = await prisma.membershipConfig.findUnique({ where: { tier: booking.customer.membership.tier } });
-    const usedThisMonth = booking.customer.membership.lateCancellations ?? 0;
-    if (tierConfig && usedThisMonth < tierConfig.freeLateCancel) freeLateCancel = 1;
-  }
-
-  let refundPaise: number;
-  if (hoursUntilSlot > 1) {
-    refundPaise = booking.advancePaise; // full refund
-  } else if (freeLateCancel > 0) {
-    refundPaise = booking.advancePaise; // free late cancel
-    await prisma.membership.update({
-      where: { userId: booking.customerId },
-      data: { lateCancellations: { increment: 1 } },
-    });
-  } else {
-    refundPaise = Math.floor(booking.advancePaise * 0.5); // 50%
-  }
+  const refundPaise = calculateBookingRefundPaise(booking.advancePaise, msUntilSlot);
 
   // Process refund via provider
   let refundRef: string | undefined;

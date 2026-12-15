@@ -1,4 +1,4 @@
-# Ace Lounge — Design
+# The Ace Lounge — Design
 
 **Version:** 3.1  
 **Date:** 2026-12-13  

@@ -23,6 +23,7 @@ type SessionInfo = {
   billingMode: string;
   gameType: string;
   startedAt: string;
+  frameCount: number;
   customer: { id: string; name: string } | null;
 };
 
@@ -39,14 +40,15 @@ type TableData = {
   id: string;
   number: number;
   name: string;
+  branchName?: string | null;
   type?: "STANDARD" | "VIP";
   status: string;
   session: SessionInfo | null;
   booking?: BookingInfo | null;
-  timerState: { elapsedMs: number; remainingMs: number; bookedMs: number; status: string; overrunMs: number } | null;
+  timerState: LiveTimer | null;
 };
 
-type LiveTimer = { elapsedMs: number; remainingMs: number; bookedMs: number; status: string; overrunMs: number };
+type LiveTimer = { elapsedMs: number; remainingMs: number; bookedMs: number; status: string; overrunMs: number; frameCount: number; frameDurationMs: number; currentFrame: number };
 
 type Props = { staffName: string };
 
@@ -169,7 +171,7 @@ export default function ReceptionGrid({ staffName }: Props) {
               <span className="text-sm" aria-hidden="true">🎱</span>
             </div>
             <div className="min-w-0">
-              <span className="font-display text-lg font-bold text-text-primary block leading-tight truncate">Ace Lounge</span>
+              <span className="font-display text-lg font-bold text-text-primary block leading-tight truncate">The Ace Lounge</span>
               <span className="text-[11px] uppercase tracking-widest text-gold-300/80 hidden sm:block">Reception Desk</span>
             </div>
           </div>
@@ -331,6 +333,11 @@ export default function ReceptionGrid({ staffName }: Props) {
                               </span>
                             )}
                           </div>
+                        </div>
+                      )}
+                      {table.session?.billingMode === "PER_FRAME" && live && (
+                        <div className="mb-3 text-sm font-semibold text-gold-300 tabular-nums">
+                          Frame {live.currentFrame || 1} of {live.frameCount || table.session.frameCount}
                         </div>
                       )}
 

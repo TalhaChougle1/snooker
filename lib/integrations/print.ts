@@ -45,5 +45,5 @@ export function printInvoice(html: string) {
 }
 
 export function whatsappShareText(params: { clubName: string; billNumber: string; tableName: string; totalPaise: number }) {
-  return `Ace Lounge invoice ${params.billNumber}\n${params.clubName}\n${params.tableName}\nTotal: ₹${(params.totalPaise / 100).toFixed(2)}`;
+  return `The Ace Lounge invoice ${params.billNumber}\n${params.clubName}\n${params.tableName}\nTotal: ₹${(params.totalPaise / 100).toFixed(2)}`;
 }

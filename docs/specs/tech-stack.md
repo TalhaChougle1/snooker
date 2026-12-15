@@ -2,7 +2,7 @@
 inclusion: always
 ---
 
-# Tech Stack Steering — Ace Lounge
+# Tech Stack Steering — The Ace Lounge
 
 ## Framework
 - **Next.js 14+ (App Router)** with TypeScript strict mode

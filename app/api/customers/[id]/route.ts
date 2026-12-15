@@ -5,6 +5,7 @@ import { withAuth } from "@/lib/auth";
 import { getCustomerBalance } from "@/lib/credit";
 import { z } from "zod";
 import { writeAuditLog } from "@/lib/audit";
+import { computeTimerState } from "@/lib/timer";
 
 export const GET = withAuth(async (request, auth, params) => {
   const id = params?.id;
@@ -25,7 +26,7 @@ export const GET = withAuth(async (request, auth, params) => {
   const creditBalancePaise = await getCustomerBalance(id);
   const sessions = await prisma.tableSession.findMany({
     where: { customerId: id, ...(auth.user.role === Role.STAFF ? { branchId: auth.user.branchId } : {}) },
-    include: { table: true, bill: true },
+    include: { table: true, bill: true, rateSnapshot: true },
     orderBy: { createdAt: "desc" },
     take: 20,
   });
@@ -36,6 +37,19 @@ export const GET = withAuth(async (request, auth, params) => {
     tags,
     creditBalancePaise,
     hasDues: creditBalancePaise > 0,
+    activeSessions: sessions
+      .filter((session) => !session.endedAt && !session.isVoided)
+      .map((session) => {
+        const timerState = computeTimerState(session, new Date());
+        return {
+          id: session.id,
+          tableName: session.table.name,
+          billingMode: session.billingMode,
+          frameCount: session.frameCount,
+          startedAt: session.startedAt,
+          timerState,
+        };
+      }),
     visitHistory: sessions.map((session) => ({
       id: session.id,
       tableName: session.table.name,

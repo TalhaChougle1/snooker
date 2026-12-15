@@ -1,4 +1,4 @@
-# Ace Lounge — Requirements
+# The Ace Lounge — Requirements
 
 **Version:** 1.0  
 **Date:** 2026-12-11  
@@ -8,7 +8,7 @@
 
 ## Overview
 
-Ace Lounge is a snooker lounge management system covering table timing, billing, bookings, memberships, staff credit control, and owner oversight. It is delivered as a client demo: runs locally with one command, includes realistic seed data, and demonstrates all core flows end-to-end.
+The Ace Lounge is a snooker lounge management system covering table timing, billing, bookings, memberships, staff credit control, and owner oversight. It is delivered as a client demo: runs locally with one command, includes realistic seed data, and demonstrates all core flows end-to-end.
 
 ---
 
@@ -381,7 +381,7 @@ As a customer, I want a portal where I can view my membership, history, and outs
 ### Epic 11 — PWA and Display
 
 #### REQ-11.1 Installable PWA
-As a user on any device, I want to install Ace Lounge as an app so that it works like a native app on the demo device.
+As a user on any device, I want to install The Ace Lounge as an app so that it works like a native app on the demo device.
 
 **Acceptance Criteria:**
 - THE SYSTEM SHALL include a valid `manifest.json` with app name, icons (192px and 512px), theme colour, and start URL.

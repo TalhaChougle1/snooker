@@ -59,7 +59,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ to
     data: { branchId: record.branchId, tableId: record.tableId, action: QrActionType.PAYMENT, entityId: created.id, ipAddress: ip, details: "{}" },
   });
 
-  const clubName = bill.branch?.name ?? "Ace Lounge";
+  const clubName = bill.branch?.name ?? "The Ace Lounge";
   const vpa = process.env.UPI_VPA ?? "ace-lounge@upi";
   const upi = `upi://pay?pa=${encodeURIComponent(vpa)}&pn=${encodeURIComponent(clubName)}&am=${(outstandingPaise / 100).toFixed(2)}&tn=${encodeURIComponent(bill.billNumber)}`;
   const qrDataUrl = await QRCode.toDataURL(upi, { width: 320, margin: 2 });

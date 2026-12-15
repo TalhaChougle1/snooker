@@ -13,11 +13,11 @@ import { formatTimerDisplay } from "@/lib/timer";
 
 type TableData = {
   id: string; number: number; name: string; status: string;
-  session: { id: string; billingMode: string; gameType: string; startedAt: string; customer: { id: string; name: string } | null } | null;
+  session: { id: string; billingMode: string; gameType: string; startedAt: string; frameCount: number; customer: { id: string; name: string } | null } | null;
   booking?: { id: string; slotStart: string; slotEnd: string; customer: { name: string } | null } | null;
-  timerState: { elapsedMs: number; remainingMs: number; bookedMs: number; status: string; overrunMs: number } | null;
+  timerState: LiveTimer | null;
 };
-type LiveTimer = { elapsedMs: number; remainingMs: number; bookedMs: number; status: string; overrunMs: number };
+type LiveTimer = { elapsedMs: number; remainingMs: number; bookedMs: number; status: string; overrunMs: number; frameCount: number; frameDurationMs: number; currentFrame: number };
 
 export default function AdminTablesView({ adminName }: { adminName: string }) {
   const { toast } = useToast();
@@ -124,6 +124,11 @@ export default function AdminTablesView({ adminName }: { adminName: string }) {
                         {display.prefix}{display.value}
                       </div>
                       <div className="text-xs text-text-muted mt-0.5">{display.label}</div>
+                    </div>
+                  )}
+                  {t.session?.billingMode === "PER_FRAME" && live && (
+                    <div className="mb-3 text-sm font-semibold text-gold-300 tabular-nums">
+                      Frame {live.currentFrame || 1} of {live.frameCount || t.session.frameCount}
                     </div>
                   )}
 

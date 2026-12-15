@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 type PublicData = {
   table: { name: string; type: string; status: string };
-  session: { status: string; billingMode: string; startedAt: string } | null;
+  session: { status: string; billingMode: string; startedAt: string; frameCount: number; timerState: { currentFrame: number; frameCount: number } } | null;
   bill: { billNumber: string; outstandingPaise: number; status: string } | null;
 };
 
@@ -19,10 +19,15 @@ export default function PublicTablePage({ params }: { params: Promise<{ token: s
   useEffect(() => { params.then(({ token: value }) => setToken(value)); }, [params]);
   useEffect(() => {
     if (!token) return;
-    fetch(`/api/public/qr/${encodeURIComponent(token)}`)
-      .then(async (res) => { if (!res.ok) throw new Error((await res.json()).error ?? "Invalid QR"); return res.json(); })
-      .then(setData)
-      .catch((err) => setError(err.message));
+    const loadData = () => {
+      fetch(`/api/public/qr/${encodeURIComponent(token)}`)
+        .then(async (res) => { if (!res.ok) throw new Error((await res.json()).error ?? "Invalid QR"); return res.json(); })
+        .then(setData)
+        .catch((err) => setError(err.message));
+    };
+    loadData();
+    const id = window.setInterval(loadData, 5000);
+    return () => window.clearInterval(id);
   }, [token]);
 
   async function startRequest() {
@@ -71,6 +76,11 @@ export default function PublicTablePage({ params }: { params: Promise<{ token: s
         {data.table.status === "FREE" && <button onClick={startRequest} className="w-full rounded-xl bg-[#16a06a] px-4 py-4 text-lg font-bold">Request to start</button>}
         {data.session && (
           <div className="space-y-3">
+            {data.session.billingMode === "PER_FRAME" && (
+              <p className="text-gold-300 font-bold tabular-nums">
+                Frame {data.session.timerState.currentFrame || 1} of {data.session.timerState.frameCount || data.session.frameCount}
+              </p>
+            )}
             {data.bill && <p>Outstanding: ₹{(data.bill.outstandingPaise / 100).toFixed(2)}</p>}
             <label className="block text-sm">Food request
               <input value={foodItems} onChange={(e) => setFoodItems(e.target.value)} className="mt-2 w-full rounded-lg border border-white/20 bg-[#07110d] p-3" />

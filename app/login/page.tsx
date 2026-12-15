@@ -50,7 +50,7 @@ export default function LoginPage() {
           <div className="mt-4">
             <p className="text-xs uppercase tracking-[0.25em] text-gold-300/80 mb-2">Championship Snooker</p>
             <h1 className="font-display text-4xl xl:text-5xl font-bold text-text-primary mb-3 leading-tight">
-              Ace Lounge
+              The Ace Lounge
             </h1>
             <p className="text-sm text-text-secondary leading-relaxed mb-6">
               Precision table timing, happy-hour billing, member perks, and khata credit control — crafted on baize green.
@@ -76,7 +76,7 @@ export default function LoginPage() {
                 <span className="text-lg" aria-hidden="true">🎱</span>
               </div>
               <div>
-                <h1 className="font-display text-2xl font-bold text-text-primary">Ace Lounge</h1>
+                <h1 className="font-display text-2xl font-bold text-text-primary">The Ace Lounge</h1>
                 <p className="text-xs text-gold-300/80 uppercase tracking-wider">Snooker Club</p>
               </div>
             </div>
@@ -130,7 +130,7 @@ export default function LoginPage() {
             </form>
 
             <p className="text-xs text-text-muted text-center mt-6">
-              Ace Lounge Management System
+              The Ace Lounge Management System
             </p>
           </div>
         </div>

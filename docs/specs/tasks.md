@@ -1,4 +1,4 @@
-# Ace Lounge — Implementation Tasks
+# The Ace Lounge — Implementation Tasks
 
 **Version:** 1.0  
 **Date:** 2026-12-11  

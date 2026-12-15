@@ -10,7 +10,7 @@ const playfair = Playfair_Display({ variable: "--font-playfair", subsets: ["lati
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Ace Lounge",
+  title: "The Ace Lounge",
   description: "Premium Snooker Lounge Management",
   manifest: "/manifest.json",
 };

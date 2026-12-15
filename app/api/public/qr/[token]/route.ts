@@ -4,6 +4,7 @@ import prisma from "@/lib/db";
 import { resolvePublicTable } from "@/lib/public-qr";
 import { checkPublicQrRateLimit } from "@/lib/qr";
 import { writeAuditLog } from "@/lib/audit";
+import { computeTimerState } from "@/lib/timer";
 
 export async function GET(request: NextRequest, context: { params: Promise<{ token: string }> }) {
   const { token } = await context.params;
@@ -18,7 +19,10 @@ export async function GET(request: NextRequest, context: { params: Promise<{ tok
   const session = await prisma.tableSession.findFirst({
     where: { tableId: table.id, endedAt: null, isVoided: false },
     orderBy: { startedAt: "desc" },
-    include: { bill: { select: { id: true, billNumber: true, totalPaise: true, status: true, payments: { select: { amountPaise: true } } } } },
+    include: {
+      rateSnapshot: true,
+      bill: { select: { id: true, billNumber: true, totalPaise: true, status: true, payments: { select: { amountPaise: true } } } },
+    },
   });
   const bill = session?.bill ?? null;
   const outstandingPaise = bill
@@ -27,7 +31,13 @@ export async function GET(request: NextRequest, context: { params: Promise<{ tok
 
   return NextResponse.json({
     table: { name: table.name, type: table.type, status: table.status },
-    session: session ? { status: session.endedAt ? "ENDED" : table.status, billingMode: session.billingMode, startedAt: session.startedAt } : null,
+    session: session ? {
+      status: session.endedAt ? "ENDED" : table.status,
+      billingMode: session.billingMode,
+      startedAt: session.startedAt,
+      frameCount: session.frameCount,
+      timerState: computeTimerState(session, new Date()),
+    } : null,
     bill: bill ? { billNumber: bill.billNumber, outstandingPaise, status: bill.status } : null,
   });
 }

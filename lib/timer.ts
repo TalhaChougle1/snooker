@@ -8,6 +8,9 @@ export type SessionTimerState = {
   bookedMs: number;
   status: TimerStatus;
   overrunMs: number;
+  frameCount?: number;
+  frameDurationMs?: number;
+  currentFrame?: number;
 };
 
 const WARNING_THRESHOLD_MS = 5 * 60 * 1000; // 5 minutes
@@ -34,6 +37,10 @@ export function computeTimerState(
 
   // Booked duration in real ms (accounting for demo multiplier at read time)
   let bookedRealMs: number;
+  const frameDurationMs =
+    session.billingMode === "PER_FRAME"
+      ? (session.rateSnapshot.frameDurationMinutes * 60 * 1000) / DEMO_MULTIPLIER
+      : 0;
   if (session.billingMode === "PER_FRAME") {
     bookedRealMs =
       (session.frameCount * session.rateSnapshot.frameDurationMinutes * 60 * 1000) /
@@ -53,6 +60,11 @@ export function computeTimerState(
       bookedMs: bookedRealMs * DEMO_MULTIPLIER,
       status: "PAUSED",
       overrunMs: 0,
+      frameCount: session.frameCount,
+      frameDurationMs,
+      currentFrame: session.billingMode === "PER_FRAME"
+        ? Math.min(session.frameCount, Math.floor(elapsedBeforePauseMs / frameDurationMs) + 1)
+        : 0,
     };
   }
 
@@ -73,7 +85,20 @@ export function computeTimerState(
     status = "RUNNING";
   }
 
-  return { elapsedMs, remainingMs, bookedMs, status, overrunMs };
+  const currentFrame = session.billingMode === "PER_FRAME"
+    ? Math.min(session.frameCount, Math.floor(elapsedMs / frameDurationMs) + 1)
+    : 0;
+
+  return {
+    elapsedMs,
+    remainingMs,
+    bookedMs,
+    status,
+    overrunMs,
+    frameCount: session.frameCount,
+    frameDurationMs,
+    currentFrame,
+  };
 }
 
 export function formatDuration(ms: number): string {

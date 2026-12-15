@@ -20,7 +20,7 @@ export default function SubscriptionView() {
   }
 
   return (
-    <AdminShell adminName="Vikram Malhotra" title={t("subscription")} subtitle="Ace Lounge demo billing">
+    <AdminShell adminName="Vikram Malhotra" title={t("subscription")} subtitle="The Ace Lounge demo billing">
       <div className="grid gap-6 lg:grid-cols-3">
         <section className="glass rounded-2xl p-6 lg:col-span-2">
           <p className="text-xs uppercase tracking-widest text-gold-300">{t("plan")}</p>

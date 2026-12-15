@@ -25,7 +25,7 @@ type Alert = {
   createdAt: string; acknowledgedAt: string | null;
 };
 type SessionInfo = {
-  id: string; billingMode: string; gameType: string; startedAt: string;
+  id: string; billingMode: string; gameType: string; startedAt: string; frameCount: number;
   customer: { id: string; name: string } | null;
 };
 type BookingInfo = {
@@ -36,9 +36,9 @@ type TableData = {
   id: string; number: number; name: string; status: string; type?: "STANDARD" | "VIP";
   session: SessionInfo | null;
   booking?: BookingInfo | null;
-  timerState: { elapsedMs: number; remainingMs: number; bookedMs: number; status: string; overrunMs: number } | null;
+  timerState: LiveTimer | null;
 };
-type LiveTimer = { elapsedMs: number; remainingMs: number; bookedMs: number; status: string; overrunMs: number };
+type LiveTimer = { elapsedMs: number; remainingMs: number; bookedMs: number; status: string; overrunMs: number; frameCount: number; frameDurationMs: number; currentFrame: number };
 type RevEntry = { date: string; totalPaise: number; sessionCount: number };
 type HeatmapRow = { tableId: string; tableNumber: number; tableName: string; hours: { hour: number; count: number }[] };
 type ActivityItem = { id: string; action: string; detail: string; createdAt: string; actor: { name: string } };
@@ -384,6 +384,11 @@ export default function AdminDashboard({ adminName }: { adminName: string }) {
                           {display.prefix}{display.value}
                         </div>
                         <div className="text-xs text-text-muted">{display.label}</div>
+                      </div>
+                    )}
+                    {t.session?.billingMode === "PER_FRAME" && live && (
+                      <div className="mb-3 text-sm font-semibold text-gold-300 tabular-nums">
+                        Frame {live.currentFrame || 1} of {live.frameCount || t.session.frameCount}
                       </div>
                     )}
 

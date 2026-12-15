@@ -34,7 +34,7 @@ function seededRand(seed: number): number {
 }
 
 async function main() {
-  console.log("🌱 Starting idempotent 45-day Ace Lounge seed…");
+  console.log("🌱 Starting idempotent 45-day The Ace Lounge seed…");
 
   // ── Clean transactional / demo tables for idempotency ──────────
   await prisma.payment.deleteMany();
@@ -78,13 +78,13 @@ async function main() {
   // ── Branches and club profiles ─────────────────────────────────
   const bhayandar = await prisma.branch.upsert({
     where: { id: "branch-bhayandar" },
-    update: { name: "Ace Lounge, Bhayandar", code: "BHAYANDAR", address: "Bhayandar" },
-    create: { id: "branch-bhayandar", name: "Ace Lounge, Bhayandar", code: "BHAYANDAR", address: "Bhayandar" },
+    update: { name: "The Ace Lounge, Bhayandar", code: "BHAYANDAR", address: "Bhayandar" },
+    create: { id: "branch-bhayandar", name: "The Ace Lounge, Bhayandar", code: "BHAYANDAR", address: "Bhayandar" },
   });
   const miraRoad = await prisma.branch.upsert({
     where: { id: "branch-mira-road" },
-    update: { name: "Ace Lounge, Mira Road", code: "MIRA_ROAD", address: "Mira Road" },
-    create: { id: "branch-mira-road", name: "Ace Lounge, Mira Road", code: "MIRA_ROAD", address: "Mira Road" },
+    update: { name: "The Ace Lounge, Mira Road", code: "MIRA_ROAD", address: "Mira Road" },
+    create: { id: "branch-mira-road", name: "The Ace Lounge, Mira Road", code: "MIRA_ROAD", address: "Mira Road" },
   });
   for (const branch of [bhayandar, miraRoad]) {
     await prisma.clubProfile.upsert({
@@ -389,10 +389,10 @@ async function main() {
   ));
 
   const miraTableData = [
-    { id: "table-mira-m1", number: 1, name: "Table 1", code: "M1", status: TableStatus.FREE },
-    { id: "table-mira-m2", number: 2, name: "Table 2", code: "M2", status: TableStatus.FREE },
-    { id: "table-mira-m3", number: 3, name: "Table 3", code: "M3", status: TableStatus.FREE },
-    { id: "table-mira-m4", number: 4, name: "Table 4", code: "M4", status: TableStatus.FREE },
+    { id: "table-mira-m1", number: 1, name: "Mira Table 1", code: "M1", status: TableStatus.FREE },
+    { id: "table-mira-m2", number: 2, name: "Mira Table 2", code: "M2", status: TableStatus.FREE },
+    { id: "table-mira-m3", number: 3, name: "Mira Table 3", code: "M3", status: TableStatus.FREE },
+    { id: "table-mira-m4", number: 4, name: "Mira Table 4", code: "M4", status: TableStatus.FREE },
   ];
   const miraTables = await Promise.all(miraTableData.map(t =>
     prisma.table.upsert({
@@ -844,7 +844,7 @@ async function main() {
         branchId: bhayandar.id,
         categoryId: categories[i < 10 ? 0 : i < 19 ? 1 : i < 24 ? 2 : 3].id,
         name: menuNames[i],
-        description: "Freshly prepared Ace Lounge favourite",
+        description: "Freshly prepared The Ace Lounge favourite",
         pricePaise: 8000 + (i % 8) * 3000,
         isAvailable: i !== 9,
         vipOnly: i === 12 || i === 20 || i === 24,

@@ -53,7 +53,7 @@ export default function AdminNav({ adminName, onLogout }: Props) {
         </div>
         {(!collapsed || mobile) && (
           <div className="min-w-0">
-            <span className="font-display text-lg font-bold text-text-primary tracking-tight block truncate">Ace Lounge</span>
+            <span className="font-display text-lg font-bold text-text-primary tracking-tight block truncate">The Ace Lounge</span>
             <p className="text-[10px] uppercase tracking-widest text-gold-300/80">Super Admin</p>
           </div>
         )}
@@ -164,7 +164,7 @@ export default function AdminNav({ adminName, onLogout }: Props) {
       <div className="md:hidden sticky top-0 flex items-center justify-between px-4 py-2.5 glass-dark z-30">
         <div className="flex items-center gap-2.5">
           <span className="text-lg" aria-hidden="true">🎱</span>
-          <span className="font-display text-base font-bold text-text-primary">Ace Lounge</span>
+          <span className="font-display text-base font-bold text-text-primary">The Ace Lounge</span>
         </div>
         <button
           onClick={() => setMobileOpen(o => !o)}

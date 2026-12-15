@@ -2,7 +2,7 @@
 inclusion: always
 ---
 
-# Security Rules Steering — Ace Lounge
+# Security Rules Steering — The Ace Lounge
 
 These rules are non-negotiable. Every route, query, and live event must enforce them.
 

@@ -71,7 +71,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 html {
   scroll-behavior: smooth;
-  font-size: 17px;
+  font-size: 18px;
   text-size-adjust: 100%;
   -webkit-text-size-adjust: 100%;
 }
@@ -102,10 +102,9 @@ table.table-zebra {
   table-layout: fixed;
 }
 
-main section,
 .login-page [class*="glass"],
 .table-display-page [class*="glass"] {
-  background-color: rgba(3, 12, 9, 0.92);
+  background-color: rgba(3, 12, 9, 0.72);
 }
 
 .text-xs,
@@ -128,33 +127,33 @@ th,
 
 /* Accessible type scale — keeps the interface legible for older users.
    Tailwind spacing and breakpoints stay intact, while text scales with device size. */
-.text-\[10px\] { font-size: 0.8125rem; }
-.text-\[11px\] { font-size: 0.875rem; }
-.text-xs { font-size: 0.8125rem; line-height: 1.35; }
-.text-sm { font-size: 0.9375rem; line-height: 1.35; }
-.text-base { font-size: 1rem; line-height: 1.45; }
-.text-lg { font-size: 1.125rem; line-height: 1.45; }
-.text-xl { font-size: 1.25rem; line-height: 1.35; }
-.text-2xl { font-size: 1.5rem; line-height: 1.25; }
-.text-3xl { font-size: 1.875rem; line-height: 1.2; }
-.text-4xl { font-size: 2.25rem; line-height: 1.15; }
-.text-5xl { font-size: 3rem; line-height: 1.1; }
-.text-6xl { font-size: 3.75rem; line-height: 1.05; }
+.text-\[10px\] { font-size: 0.875rem; }
+.text-\[11px\] { font-size: 0.9375rem; }
+.text-xs { font-size: 0.875rem; line-height: 1.35; }
+.text-sm { font-size: 1rem; line-height: 1.35; }
+.text-base { font-size: 1.0625rem; line-height: 1.45; }
+.text-lg { font-size: 1.1875rem; line-height: 1.45; }
+.text-xl { font-size: 1.3125rem; line-height: 1.35; }
+.text-2xl { font-size: 1.625rem; line-height: 1.25; }
+.text-3xl { font-size: 2rem; line-height: 1.2; }
+.text-4xl { font-size: 2.375rem; line-height: 1.15; }
+.text-5xl { font-size: 3.125rem; line-height: 1.1; }
+.text-6xl { font-size: 3.875rem; line-height: 1.05; }
 
 input, textarea, select, button {
   font-size: max(1rem, 16px);
 }
 
 @media (max-width: 767px) {
-  html { font-size: 16.5px; }
+  html { font-size: 17px; }
 
-  .text-xs { font-size: 0.8125rem; }
-  .text-sm { font-size: 0.9375rem; }
-  .text-base { font-size: 1rem; }
-  .text-lg { font-size: 1.125rem; }
-  .text-xl { font-size: 1.25rem; }
-  .text-2xl { font-size: 1.5rem; }
-  .text-3xl { font-size: 1.75rem; }
+  .text-xs { font-size: 0.875rem; }
+  .text-sm { font-size: 1rem; }
+  .text-base { font-size: 1.0625rem; }
+  .text-lg { font-size: 1.1875rem; }
+  .text-xl { font-size: 1.3125rem; }
+  .text-2xl { font-size: 1.625rem; }
+  .text-3xl { font-size: 2rem; }
 
   button, a[href], [role="button"], input, textarea, select {
     min-height: 44px;
@@ -169,13 +168,13 @@ input, textarea, select, button {
    SURFACES ON THE FELT
 ───────────────────────────────────────────────────────────── */
 .glass {
-  background: rgba(3, 12, 9, 0.92);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(212, 175, 55, 0.16);
+  background: linear-gradient(135deg, rgba(8, 30, 24, 0.58), rgba(3, 12, 10, 0.48));
+  backdrop-filter: blur(18px) saturate(125%);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
   box-shadow:
-    inset 0 1px 0 rgba(212, 175, 55, 0.12),
-    0 12px 32px rgba(0, 0, 0, 0.45);
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    0 12px 32px rgba(0, 0, 0, 0.32);
   border-radius: 18px;
 }
 
@@ -191,10 +190,10 @@ input, textarea, select, button {
 }
 
 .glass-dark {
-  background: rgba(2, 9, 7, 0.96);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(176, 141, 60, 0.22);
+  background: rgba(3, 12, 10, 0.78);
+  backdrop-filter: blur(20px) saturate(130%);
+  -webkit-backdrop-filter: blur(20px) saturate(130%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -444,7 +443,7 @@ button, a[href], [role="button"] {
   background-position: center center;
   background-repeat: no-repeat;
   background-size: cover;
-  filter: saturate(0.72) brightness(0.68) blur(0.6px);
+  filter: saturate(0.92) brightness(0.92) blur(0.2px);
 }
 
 body:has(.pool-background-preview-route) .pool-background__scrim,
@@ -456,7 +455,7 @@ body:has(.table-display-page) .pool-background__scrim {
 .pool-background__scrim {
   position: absolute;
   inset: 0;
-  background: rgba(2, 9, 7, 0.62);
+  background: rgba(2, 9, 7, 0.38);
   -webkit-mask-image: radial-gradient(ellipse 15% 23% at 66% 63%, transparent 42%, #000 100%);
   mask-image: radial-gradient(ellipse 15% 23% at 66% 63%, transparent 42%, #000 100%);
 }
@@ -467,10 +466,10 @@ body:has(main) .pool-background::after {
   inset: 0;
   pointer-events: none;
   background: linear-gradient(90deg,
-    rgba(2, 8, 6, 0.28) 0%,
-    rgba(2, 8, 6, 0.58) 18%,
-    rgba(2, 8, 6, 0.58) 82%,
-    rgba(2, 8, 6, 0.28) 100%);
+    rgba(2, 8, 6, 0.12) 0%,
+    rgba(2, 8, 6, 0.32) 18%,
+    rgba(2, 8, 6, 0.32) 82%,
+    rgba(2, 8, 6, 0.12) 100%);
 }
 
 .pool-background-preview-route {

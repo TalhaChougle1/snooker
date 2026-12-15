@@ -1,6 +1,6 @@
-# Ace Lounge Operations Suite - Build Tasks
+# The Ace Lounge Operations Suite - Build Tasks
 
-# Ace Lounge Operations Suite - Build Tasks
+# The Ace Lounge Operations Suite - Build Tasks
 
 The project is built in explicit phases. No phase starts until the previous checkpoint is approved. Every phase keeps the app runnable.
 

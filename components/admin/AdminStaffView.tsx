@@ -119,7 +119,7 @@ export default function AdminStaffView({ adminName }: { adminName: string }) {
                     <div>
                       <h3 className="font-semibold text-text-primary">{s.name}</h3>
                       <p className="text-xs text-text-muted">{s.email} · {s.phone ?? "No phone"}</p>
-                      <p className="text-xs text-text-muted">{s.role === "KITCHEN" ? "Kitchen" : "Staff"} · {s.branchId === "branch-mira-road" ? "Ace Lounge, Mira Road" : "Ace Lounge, Bhayandar"}</p>
+                      <p className="text-xs text-text-muted">{s.role === "KITCHEN" ? "Kitchen" : "Staff"} · {s.branchId === "branch-mira-road" ? "The Ace Lounge, Mira Road" : "The Ace Lounge, Bhayandar"}</p>
                     </div>
                   </div>
                   {locked && (

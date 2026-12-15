@@ -1,4 +1,4 @@
-# Ace Lounge Operations Suite - Design
+# The Ace Lounge Operations Suite - Design
 
 ## 1. Architecture
 

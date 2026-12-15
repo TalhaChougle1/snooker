@@ -54,6 +54,9 @@ async function runTimerTick(): Promise<void> {
         bookedMs: state.bookedMs,
         status: state.status,
         overrunMs: state.overrunMs,
+        frameCount: state.frameCount,
+        frameDurationMs: state.frameDurationMs,
+        currentFrame: state.currentFrame,
       },
       session.tableId
     );

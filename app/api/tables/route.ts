@@ -16,6 +16,7 @@ export const GET = withAuth(async (request, auth) => {
     where: scope,
     orderBy: { number: "asc" },
     include: {
+      branch: { select: { name: true } },
       sessions: {
         where: { endedAt: null, isVoided: false },
         take: 1,
@@ -39,6 +40,7 @@ export const GET = withAuth(async (request, auth) => {
       id: t.id,
       number: t.number,
       name: t.name,
+      branchName: t.branch?.name ?? null,
       type: t.type,
       status: t.status,
       session: session
@@ -47,6 +49,7 @@ export const GET = withAuth(async (request, auth) => {
             billingMode: session.billingMode,
             gameType: session.gameType,
             startedAt: session.startedAt,
+            frameCount: session.frameCount,
             customer: session.customer,
           }
         : null,

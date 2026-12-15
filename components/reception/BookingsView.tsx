@@ -11,6 +11,7 @@ import { useToast } from "@/components/ui/Toast";
 type Booking = {
   id: string; slotStart: string; slotEnd: string; status: string; billingMode: string; gameType: string;
   advancePaise: number;
+  refundPaise: number | null;
   table: { number: number; name: string };
   customer: { name: string };
 };
@@ -50,9 +51,15 @@ export default function BookingsView() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ reason: "Staff cancellation" }),
     });
+    const data = await res.json().catch(() => ({}));
     if (res.ok) {
-      setBookings(prev => prev.map(b => b.id === id ? { ...b, status: "CANCELLED" } : b));
-      toast("Booking cancelled", "info");
+      setBookings(prev => prev.map(b => b.id === id ? { ...b, status: "CANCELLED", refundPaise: data.refundPaise ?? 0 } : b));
+      toast(
+        data.refundPaise > 0
+          ? `Booking cancelled — refund ₹${(data.refundPaise / 100).toFixed(2)}`
+          : "Booking cancelled — no refund",
+        "info"
+      );
     } else {
       toast("Failed to cancel booking", "error");
     }

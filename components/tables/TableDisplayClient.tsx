@@ -15,7 +15,7 @@ type TableInfo = {
   timerState: { elapsedMs: number; remainingMs: number; bookedMs: number; status: string; overrunMs: number } | null;
 };
 
-type LiveTimer = { elapsedMs: number; remainingMs: number; bookedMs: number; status: string; overrunMs: number };
+type LiveTimer = { elapsedMs: number; remainingMs: number; bookedMs: number; status: string; overrunMs: number; frameCount?: number; frameDurationMs?: number; currentFrame?: number };
 
 const STATUS_LABEL: Record<string, string> = {
   FREE: "Available",
@@ -129,6 +129,11 @@ export default function TableDisplayClient({ initialTable }: { initialTable: Tab
                   {display.prefix}{display.value}
                 </div>
                 <div className="display-label text-text-secondary mt-2">{display.label}</div>
+                {table.billingMode === "PER_FRAME" && timerState && (
+                  <div className="mt-4 text-xl font-bold text-gold-300 tabular-nums">
+                    Frame {timerState.currentFrame || 1} of {timerState.frameCount || 1}
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -146,7 +151,7 @@ export default function TableDisplayClient({ initialTable }: { initialTable: Tab
       )}
 
       <div className="mt-6 text-center">
-        <span className="font-display text-gold-300/70 text-sm tracking-[0.25em] uppercase">Ace Lounge</span>
+        <span className="font-display text-gold-300/70 text-sm tracking-[0.25em] uppercase">The Ace Lounge</span>
       </div>
 
       <audio ref={audioRef} src="/sounds/time-over.mp3" preload="auto" />

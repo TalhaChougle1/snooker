@@ -17,7 +17,7 @@ type SessionData = {
   table: { number: number; name: string };
   players: { id: string; displayName: string; phone: string | null; leaveAt: string | null }[];
   customer: { id: string; name: string; phone: string } | null;
-  timerState: { elapsedMs: number; remainingMs: number; bookedMs: number; status: string; overrunMs: number } | null;
+  timerState: { elapsedMs: number; remainingMs: number; bookedMs: number; status: string; overrunMs: number; frameCount: number; frameDurationMs: number; currentFrame: number } | null;
   bill: { id: string; billNumber: string; minimumBillApplied: boolean; cgstPaise: number; sgstPaise: number; subtotalPaise: number; totalPaise: number; finalizedAt: string | null; lineItems: LineItem[]; payments: { amountPaise: number; method: string; verifiedAt: string }[] } | null;
 };
 
@@ -201,8 +201,21 @@ export default function SessionDetailView({ sessionId }: { sessionId: string }) 
                 {display.prefix}{display.value}
               </div>
               <div className="text-xs text-text-muted uppercase tracking-wider mt-1.5">{display.label}</div>
+              {session.billingMode === "PER_FRAME" && timer && (
+                <div className="mt-2 text-sm font-semibold text-gold-300 tabular-nums">
+                  Frame {timer.currentFrame || 1} of {timer.frameCount || session.frameCount}
+                </div>
+              )}
               {!isPaid && (
                 <div className="mt-4 flex justify-center gap-2">
+                  <button
+                    type="button"
+                    disabled={extendLoading}
+                    onClick={() => handleExtend(5)}
+                    className="btn-secondary px-4 py-2 rounded-xl text-xs inline-flex items-center gap-1.5 min-h-[38px]"
+                  >
+                    <Plus size={14} /> Extend +5 min
+                  </button>
                   <button
                     type="button"
                     disabled={extendLoading}
@@ -349,13 +362,13 @@ export default function SessionDetailView({ sessionId }: { sessionId: string }) 
               <div className="mt-4 flex justify-center gap-2">
                 {(["80MM","A4"] as const).map(format => (
                   <button key={format} type="button" className="btn-secondary px-3 py-2 rounded-xl text-xs" onClick={() => printInvoice(buildInvoiceHtml({
-                    format, clubName:"Ace Lounge", billNumber:session.bill!.billNumber, tableName:session.table.name,
+                    format, clubName:"The Ace Lounge", billNumber:session.bill!.billNumber, tableName:session.table.name,
                     date:new Date(), lines:(session.bill!.lineItems ?? []).map(l=>({description:l.description,amountPaise:l.amountPaise})),
                     subtotalPaise:session.bill!.subtotalPaise, cgstPaise:session.bill!.cgstPaise, sgstPaise:session.bill!.sgstPaise,
                     totalPaise:session.bill!.totalPaise, minimumBillApplied:session.bill!.minimumBillApplied,
                   }))}>{format === "80MM" ? "Print 80 mm" : "Print A4"}</button>
                 ))}
-                <a className="btn-secondary px-3 py-2 rounded-xl text-xs" target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent(whatsappShareText({clubName:"Ace Lounge",billNumber:session.bill!.billNumber,tableName:session.table.name,totalPaise:session.bill!.totalPaise}))}`}>WhatsApp</a>
+                <a className="btn-secondary px-3 py-2 rounded-xl text-xs" target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent(whatsappShareText({clubName:"The Ace Lounge",billNumber:session.bill!.billNumber,tableName:session.table.name,totalPaise:session.bill!.totalPaise}))}`}>WhatsApp</a>
               </div>
             </div>
           )}

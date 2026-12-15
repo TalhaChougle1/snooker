@@ -1,4 +1,4 @@
-# Ace Lounge visual design
+# The Ace Lounge visual design
 
 ## Direction
 

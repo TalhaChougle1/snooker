@@ -27,7 +27,7 @@ export default function AdminSalaryView({ adminName }: { adminName:string }) {
   return <AdminShell adminName={adminName} title="Salary" subtitle="Monthly salary runs and slips" onRefresh={load}>
     <div className="glass p-5 flex flex-wrap gap-3 items-end">
       <label className="text-sm">Month<input type="month" value={month} onChange={e=>setMonth(e.target.value)} className="felt-input block mt-1 px-3 py-2" /></label>
-      <label className="text-sm">Branch<select value={branchId} onChange={e=>setBranchId(e.target.value)} className="felt-input block mt-1 px-3 py-2"><option value="branch-bhayandar">Ace Lounge, Bhayandar</option><option value="branch-mira-road">Ace Lounge, Mira Road</option></select></label>
+      <label className="text-sm">Branch<select value={branchId} onChange={e=>setBranchId(e.target.value)} className="felt-input block mt-1 px-3 py-2"><option value="branch-bhayandar">The Ace Lounge, Bhayandar</option><option value="branch-mira-road">The Ace Lounge, Mira Road</option></select></label>
       <button onClick={createRun} className="btn-primary rounded-xl px-5 py-2.5">Create / Refresh Run</button>
     </div>
     {runs.map(run=><div key={run.id} className="glass p-5"><div className="flex justify-between mb-4"><h2 className="font-semibold">{run.month}</h2><span>{run.status}</span></div>

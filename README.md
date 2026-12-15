@@ -1,4 +1,4 @@
-# Ace Lounge — Snooker Lounge Management System
+# The Ace Lounge — Snooker Lounge Management System
 
 A full-featured demo management system for a snooker lounge: table timing, billing, bookings, memberships, staff credit control, and owner oversight.
 

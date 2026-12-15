@@ -7,7 +7,7 @@ Git repository: yes, nested in `ace-lounge`; branch name is UNKNOWN — run `git
 
 ## 1. PROJECT SUMMARY
 
-Ace Lounge is a client-demo snooker lounge management application for reception staff, kitchen staff, customers, and a super admin. The goal is to demonstrate table operations, timing, billing, credit, bookings, memberships, food, inventory, staff, reports, and customer self-service in an end-to-end local demo.
+The Ace Lounge is a client-demo snooker lounge management application for reception staff, kitchen staff, customers, and a super admin. The goal is to demonstrate table operations, timing, billing, credit, bookings, memberships, food, inventory, staff, reports, and customer self-service in an end-to-end local demo.
 
 Demo boundaries:
 - Payments use `mockPaymentProvider`: success is simulated and provider references are fake. QR UPI links/QR rendering are local/demo output; no real gateway settlement occurs.

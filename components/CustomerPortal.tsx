@@ -6,6 +6,7 @@ import PageContainer from "@/components/ui/PageContainer";
 import StatusBadge from "@/components/ui/StatusBadge";
 import EmptyState from "@/components/ui/EmptyState";
 import { useToast } from "@/components/ui/Toast";
+import { formatTimerDisplay } from "@/lib/timer";
 
 type Membership = {
   tier: string;
@@ -20,6 +21,14 @@ type CustomerData = {
   membership: Membership | null;
   creditBalancePaise: number;
   noDiscount: boolean;
+  activeSessions?: Array<{
+    id: string;
+    tableName: string;
+    billingMode: string;
+    frameCount: number;
+    startedAt: string;
+    timerState: { elapsedMs: number; remainingMs: number; bookedMs: number; status: "RUNNING" | "WARNING" | "TIME_OVER" | "PAUSED"; overrunMs: number; frameCount: number; frameDurationMs: number; currentFrame: number };
+  }>;
 };
 
 type MembershipConfig = {
@@ -33,6 +42,8 @@ type StampData = {
 
 type BookingRow = {
   id: string; slotStart: string; slotEnd: string; status: string; billingMode: string; gameType: string;
+  advancePaise: number;
+  refundPaise: number | null;
   table: { name: string };
 };
 
@@ -66,7 +77,15 @@ export default function CustomerPortal({ userId, userName }: { userId: string; u
     fetch(`/api/stamps/${userId}`).then(r => r.ok ? r.json() : null).then(setStamp);
   }, [userId]);
 
-  useEffect(() => { loadData(); }, [loadData]);
+  useEffect(() => {
+    loadData();
+    const es = new EventSource("/api/events");
+    es.onmessage = (event) => {
+      const msg = JSON.parse(event.data);
+      if (msg.type === "TIMER_TICK" || msg.type === "TABLE_UPDATE") loadData();
+    };
+    return () => es.close();
+  }, [loadData]);
 
   async function handleCancelBooking(id: string) {
     const res = await fetch(`/api/bookings/${id}/cancel`, {
@@ -74,8 +93,14 @@ export default function CustomerPortal({ userId, userName }: { userId: string; u
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ reason: "Customer self-cancellation" }),
     });
+    const data = await res.json().catch(() => ({}));
     if (res.ok) {
-      toast("Booking cancelled", "info");
+      toast(
+        data.refundPaise > 0
+          ? `Booking cancelled — 50% refund of ${formatINR(data.refundPaise)}`
+          : "Booking cancelled — no refund",
+        "info"
+      );
       loadData();
     } else {
       toast("Unable to cancel booking", "error");
@@ -110,7 +135,7 @@ export default function CustomerPortal({ userId, userName }: { userId: string; u
               <span className="text-sm" aria-hidden="true">🎱</span>
             </div>
             <div>
-              <span className="font-display text-lg font-bold text-text-primary">Ace Lounge</span>
+              <span className="font-display text-lg font-bold text-text-primary">The Ace Lounge</span>
               <span className="text-[11px] uppercase tracking-widest text-gold-300/80 ml-2 hidden sm:inline">Member Portal</span>
             </div>
           </div>
@@ -139,6 +164,34 @@ export default function CustomerPortal({ userId, userName }: { userId: string; u
             </h1>
             <p className="text-sm text-text-secondary mt-0.5">Membership perks, khata dues, and upcoming table bookings</p>
           </div>
+
+          {customer?.activeSessions && customer.activeSessions.length > 0 && (
+            <section aria-label="Active table sessions" className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {customer.activeSessions.map((session) => {
+                const timerDisplay = formatTimerDisplay(session.timerState);
+                return (
+                  <div key={session.id} className="glass p-5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <div className="text-xs text-text-muted uppercase tracking-wider">Active session</div>
+                        <h2 className="font-display text-xl font-bold text-text-primary mt-1">{session.tableName}</h2>
+                      </div>
+                      <StatusBadge status={session.timerState.status} size="xs" />
+                    </div>
+                    <div className={`mt-3 text-3xl font-bold tabular-nums ${timerDisplay.color}`}>
+                      {timerDisplay.prefix}{timerDisplay.value}
+                    </div>
+                    <div className="text-xs text-text-muted mt-1">{timerDisplay.label}</div>
+                    {session.billingMode === "PER_FRAME" && (
+                      <div className="mt-3 text-sm font-semibold text-gold-300 tabular-nums">
+                        Frame {session.timerState.currentFrame || 1} of {session.timerState.frameCount || session.frameCount}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </section>
+          )}
 
           {/* Outstanding balance — prominent warning */}
           {customer && customer.creditBalancePaise > 0 && (
@@ -269,6 +322,10 @@ export default function CustomerPortal({ userId, userName }: { userId: string; u
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-display text-lg font-bold text-text-primary">Your Bookings</h2>
               <a href="/portal/book" className="text-xs text-green-300 hover:text-green-200 min-h-0">+ New booking</a>
+            </div>
+            <div className="mb-4 rounded-xl border border-gold-400/25 bg-gold-400/[0.06] px-4 py-3 text-xs text-text-secondary">
+              Cancellation policy: cancel at least 1 hour before the slot for a 50% advance refund.
+              Cancellations made less than 1 hour before the slot receive no refund.
             </div>
             {bookings.length === 0 ? (
               <EmptyState

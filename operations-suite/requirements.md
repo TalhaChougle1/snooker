@@ -1,8 +1,8 @@
-# Ace Lounge Operations Suite - Requirements
+# The Ace Lounge Operations Suite - Requirements
 
 ## 1. Scope
 
-Extend the existing Ace Lounge application without rebuilding it. Preserve all current behavior, including ₹2,000 customer credit limits, staff credit passwords, three-wrong-password lockout, append-only audit logging, staff isolation, server-side timers, Time Over locking, memberships, bookings, and the pool-hall visual system.
+Extend the existing The Ace Lounge application without rebuilding it. Preserve all current behavior, including ₹2,000 customer credit limits, staff credit passwords, three-wrong-password lockout, append-only audit logging, staff isolation, server-side timers, Time Over locking, memberships, bookings, and the pool-hall visual system.
 
 Payments, SMS, printers, QR encoding, and lights may remain simulated behind provider interfaces. Customer-facing and staff-facing flows must be complete with demo data and no placeholder or "coming soon" buttons.
 
@@ -30,8 +30,8 @@ Payments, SMS, printers, QR encoding, and lights may remain simulated behind pro
 - VIP cards use a gold badge and distinct visual treatment. Standard and VIP sections appear on dashboard, reception, and display pages.
 - Every table includes maintenance status, light-device mapping, signed QR token, and display route.
 - Seed two branches:
-  - Ace Lounge, Bhayandar: seven tables.
-  - Ace Lounge, Mira Road: four tables.
+  - The Ace Lounge, Bhayandar: seven tables.
+  - The Ace Lounge, Mira Road: four tables.
 - Operational records are branch-scoped. Super Admin can switch branches or use All branches; Staff and Kitchen are bound to one branch and cannot query or receive events for another branch.
 
 ## 4. Club Profile and Branding

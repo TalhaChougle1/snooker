@@ -64,6 +64,11 @@ export default function CustomerBookClient({ userId, tables }: { userId: string;
               <p className="text-xs text-text-muted mt-0.5">Select a table, time, and match format</p>
             </div>
 
+            <div className="rounded-xl border border-gold-400/25 bg-gold-400/[0.06] px-4 py-3 text-xs text-text-secondary">
+              Cancellation policy: 50% advance refund if cancelled at least 1 hour before the slot.
+              No refund for cancellations made less than 1 hour before the slot.
+            </div>
+
             <div className="space-y-4">
               <label className="block text-xs font-medium text-text-secondary">
                 Table

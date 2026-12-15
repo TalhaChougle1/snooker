@@ -2,10 +2,10 @@
 inclusion: always
 ---
 
-# Product Steering — Ace Lounge
+# Product Steering — The Ace Lounge
 
 ## Purpose
-Ace Lounge is a snooker lounge management system built as a client demo. It covers table timing, billing, booking, memberships, staff credit control, and owner oversight. The demo must run locally with one command and include realistic seed data.
+The Ace Lounge is a snooker lounge management system built as a client demo. It covers table timing, billing, booking, memberships, staff credit control, and owner oversight. The demo must run locally with one command and include realistic seed data.
 
 ## Core Goals
 - Demonstrate a production-quality management experience to a potential client.

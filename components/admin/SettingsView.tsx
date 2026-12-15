@@ -116,7 +116,7 @@ export default function SettingsView({ adminName = "Admin" }: { adminName?: stri
   const [staff, setStaff] = useState<StaffRow[]>([]);
   const [tables, setTables] = useState<TableRow[]>([]);
   const [club, setClub] = useState({
-    name: "Ace Lounge",
+    name: "The Ace Lounge",
     address: "",
     phone: "",
     gstin: "",
